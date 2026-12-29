@@ -73,7 +73,7 @@ def test_unknown_tool():
     )
 
     assert "error" in json.loads(result)
-    
+
 def test_max_tool_rounds_generates_final_response():
 
     tool_call = MagicMock()
@@ -131,3 +131,107 @@ def test_max_tool_rounds_generates_final_response():
 
     # Verify that the final answer was added to the conversation.
     assert messages[-1]["content"] == "Order ORD001 is shipped."
+
+
+
+def test_invalid_json_tool_arguments():
+
+    tool_call = MagicMock()
+    tool_call.id = "call_invalid123"
+    tool_call.function.name = "get_order_status"
+    tool_call.function.arguments = '{"order_id":'
+
+    assistant_message = MagicMock()
+    assistant_message.content = None
+    assistant_message.tool_calls = [tool_call]
+    assistant_message.model_dump.return_value = {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": []
+    }
+
+    tool_response = MagicMock()
+    tool_response.choices[0].message = assistant_message
+
+    final_message = MagicMock()
+    final_message.content = (
+        "I could not process the invalid tool arguments."
+    )
+    final_message.tool_calls = None
+
+    final_response = MagicMock()
+    final_response.choices[0].message = final_message
+
+    with patch.object(
+        tool_loop.client.chat.completions,
+        "create",
+        side_effect=[tool_response, final_response]
+    ):
+
+        messages = tool_loop.run_tool_loop(
+            "Check order ORD001.",
+            print_messages=False
+        )
+
+    tool_messages = [
+        message for message in messages
+        if message["role"] == "tool"
+    ]
+
+    assert len(tool_messages) == 1
+    assert "Invalid JSON" in tool_messages[0]["content"]
+
+
+def test_unexpected_tool_execution_error():
+
+    tool_call = MagicMock()
+    tool_call.id = "call_error123"
+    tool_call.function.name = "get_order_status"
+    tool_call.function.arguments = '{"order_id": "ORD001"}'
+
+    assistant_message = MagicMock()
+    assistant_message.content = None
+    assistant_message.tool_calls = [tool_call]
+    assistant_message.model_dump.return_value = {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": []
+    }
+
+    tool_response = MagicMock()
+    tool_response.choices[0].message = assistant_message
+
+    final_message = MagicMock()
+    final_message.content = (
+        "The tool execution encountered an error."
+    )
+    final_message.tool_calls = None
+
+    final_response = MagicMock()
+    final_response.choices[0].message = final_message
+
+    with patch.object(
+        tool_loop.client.chat.completions,
+        "create",
+        side_effect=[tool_response, final_response]
+    ), patch.object(
+        tool_loop,
+        "execute_tool",
+        side_effect=RuntimeError("Unexpected test failure")
+    ):
+
+        messages = tool_loop.run_tool_loop(
+            "Check order ORD001.",
+            print_messages=False
+        )
+
+    tool_messages = [
+        message for message in messages
+        if message["role"] == "tool"
+    ]
+
+    assert len(tool_messages) == 1
+    assert (
+        "Unexpected tool execution error"
+        in tool_messages[0]["content"]
+    )

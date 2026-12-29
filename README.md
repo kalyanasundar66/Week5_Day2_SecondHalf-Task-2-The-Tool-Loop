@@ -3,7 +3,7 @@
 
 ## Project Overview
 
-This project demonstrates how to implement a reusable LLM Tool Calling Loop using Python and the OpenAI-compatible API.
+This project demonstrates how to implement a reusable LLM Tool Calling Loop using Python, the OpenAI-compatible API, and Ollama.
 
 The application allows an LLM to identify when an external tool is required, execute the appropriate Python function, receive the tool result, and generate a final response.
 
@@ -24,9 +24,10 @@ When the maximum tool execution rounds are reached, the application makes one fi
 - Generate a final response after reaching the maximum tool rounds.
 - Support multiple tool calls in a single round.
 - Test five different user questions.
+- Include one question that does not require a tool.
 - Print the complete conversation message list.
-- Demonstrate the effect of vague versus clear tool descriptions.
-- Test the maximum-round fallback using Pytest.
+- Demonstrate vague versus clear tool descriptions.
+- Test maximum-round handling and error handling using Pytest.
 
 ## Technologies Used
 
@@ -72,7 +73,7 @@ The Tool Loop/
 └── README.md
 ```
 
-Note: `.env` is a local configuration file and is excluded from Git tracking. Create it locally using `.env.example`.
+**Note:** `.env` is a local configuration file and is excluded from Git tracking. Create it locally using `.env.example`.
 
 ## Tools Implemented
 
@@ -81,6 +82,7 @@ Note: `.env` is a local configuration file and is excluded from Git tracking. Cr
 **Purpose:** Retrieve the current status of an existing customer order.
 
 **When to use:**
+
 - When the user asks about order status.
 - When the user asks about shipping progress.
 - When the user asks about estimated delivery.
@@ -106,6 +108,7 @@ get_order_status("ORD001")
 **Purpose:** Retrieve customer account information.
 
 **When to use:**
+
 - When the user asks for customer details.
 - When the user asks for customer name or email.
 - When the user asks about membership level.
@@ -132,6 +135,7 @@ get_customer("CUST002")
 **Purpose:** Calculate the discount amount and final payable price.
 
 **When to use:**
+
 - When the user asks for a percentage-based discount.
 - When the user wants to calculate savings.
 - When the user wants to know the final price after a discount.
@@ -152,6 +156,11 @@ calculate_discount(5000, 20)
     "final_amount": 4000.0
 }
 ```
+
+**Input Validation:**
+
+- Negative purchase amounts are rejected.
+- Discount percentages below 0 or above 100 are rejected.
 
 ## Tool Loop Implementation
 
@@ -195,7 +204,8 @@ flowchart TD
 - Uses `tool_choice="auto"` to allow the LLM to decide when tools are required.
 - Supports multiple tool calls in a single round.
 - Uses `tool_call_id` to associate tool results with the corresponding requests.
-- Handles invalid JSON arguments and tool execution errors.
+- Handles invalid JSON tool arguments.
+- Handles unexpected tool execution errors.
 - Returns the complete conversation message list.
 - Prevents a sixth tool execution round.
 - Makes one final LLM call after reaching the maximum tool execution rounds.
@@ -383,6 +393,7 @@ Membership: Platinum
 ```
 
 **Tools Used:**
+
 - `get_order_status`
 - `get_customer`
 
@@ -438,12 +449,12 @@ Run the tests:
 pytest -v
 ```
 
-**Actual Execution Result:**
+**Latest Actual Execution Result:**
 
 ```text
 ============================= test session starts =============================
 
-collected 8 items
+collected 10 items
 
 tests/test_tool_loop.py::test_get_order_status PASSED
 tests/test_tool_loop.py::test_get_customer PASSED
@@ -453,8 +464,10 @@ tests/test_tool_loop.py::test_unknown_order PASSED
 tests/test_tool_loop.py::test_execute_tool PASSED
 tests/test_tool_loop.py::test_unknown_tool PASSED
 tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
+tests/test_tool_loop.py::test_invalid_json_tool_arguments PASSED
+tests/test_tool_loop.py::test_unexpected_tool_execution_error PASSED
 
-============================= 8 passed in 2.23s ===============================
+============================= 10 passed in 3.68s ===============================
 ```
 
 ### Unit Test Summary
@@ -469,8 +482,10 @@ tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
 | Tool execution | PASS |
 | Unknown tool handling | PASS |
 | Maximum tool rounds final response | PASS |
+| Invalid JSON tool arguments | PASS |
+| Unexpected tool execution error | PASS |
 
-**Final Result: 8/8 tests passed.**
+**Final Result: 10/10 tests passed.**
 
 ### Maximum Tool Rounds Test
 
@@ -494,11 +509,39 @@ test_max_tool_rounds_generates_final_response
 
 **Result: PASS**
 
+### Error Handling Tests
+
+Two additional tests were implemented.
+
+**1. Invalid JSON Tool Arguments**
+
+Test name:
+
+```python
+test_invalid_json_tool_arguments
+```
+
+Verifies that malformed JSON tool arguments are caught and an error result is appended to the conversation.
+
+**Result: PASS**
+
+**2. Unexpected Tool Execution Error**
+
+Test name:
+
+```python
+test_unexpected_tool_execution_error
+```
+
+Verifies that an unexpected tool execution exception is caught and converted into an error result without immediately terminating the tool loop.
+
+**Result: PASS**
+
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
 
 The bonus challenge demonstrates the importance of writing specific tool descriptions.
 
-Two tool-description configurations were tested.
+Two tool-description configurations were tested using the same user question.
 
 ### Experiment 1: Vague Descriptions
 
@@ -509,6 +552,7 @@ Example:
 ```
 
 This description does not explain:
+
 - When the tool should be used.
 - What input it requires.
 - What information it returns.
@@ -519,14 +563,16 @@ Example:
 
 ```python
 "description": (
-    "Use only to retrieve shipping, delivery, or "
-    "processing status for an existing order. "
-    "Requires an order ID and returns order status "
-    "and estimated delivery date."
+    "Use this tool only when the user asks about "
+    "an existing order's shipping, processing, "
+    "delivery status, or estimated delivery date. "
+    "Requires an order ID and returns the order ID, "
+    "current status, and estimated delivery date."
 )
 ```
 
 This description explains:
+
 - The purpose of the tool.
 - The situations in which it should be selected.
 - The required input.
@@ -538,33 +584,49 @@ This description explains:
 python bonus.py
 ```
 
-**Actual Execution Result:**
+### Actual Execution Result
+
+**User Question:**
 
 ```text
-========== VAGUE TOOL DESCRIPTIONS ==========
-Selected Tool: get_order_status
-Arguments:
-{
-    "order_id": "ORD001"
-}
-
-========== CLEAR TOOL DESCRIPTIONS ==========
-Selected Tool: get_order_status
-Arguments:
-{
-    "order_id": "ORD001"
-}
+Please check the delivery status of order ORD001.
 ```
 
-**Observation:**
+**Experiment 1: Vague Tool Descriptions**
+
+```text
+Selected Tool: get_order_status
+
+Arguments:
+{
+    "order_id": "ORD001"
+}
+
+Vague Result: CORRECT
+```
+
+**Experiment 2: Clear Tool Descriptions**
+
+```text
+Selected Tool: get_order_status
+
+Arguments:
+{
+    "order_id": "ORD001"
+}
+
+Clear Result: CORRECT
+```
+
+### Observation
 
 The model selected the correct tool in both experiments.
 
-Although the vague descriptions were less informative, the model was able to identify the appropriate tool from the available tool names and parameters.
+The vague descriptions did not cause an incorrect selection in this particular run. However, the clear descriptions explicitly communicate the purpose of each tool, its required inputs, and its expected output.
 
-Clear descriptions improve tool-selection guidance and make the intended usage and returned information explicit.
+This experiment demonstrates the importance of descriptive tool schemas while acknowledging that vague descriptions do not necessarily cause incorrect tool selection in every model execution.
 
-Note: An incorrect selection is not guaranteed when using vague descriptions. The actual selection depends on the LLM.
+**Note:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions.
 
 ## Conversation Output
 
@@ -596,11 +658,12 @@ This demonstrates how the conversation message list is maintained throughout the
 8. Appending tool results to conversation history.
 9. Maximum tool execution rounds.
 10. Handling tool execution errors.
-11. Testing LLM tool integrations.
-12. Importance of clear tool descriptions.
-13. Disabling additional tool calls after reaching the maximum execution limit.
-14. Generating a final LLM response using existing tool results.
-15. Mocking LLM responses to test tool-loop behavior.
+11. Invalid JSON argument handling.
+12. Testing LLM tool integrations.
+13. Importance of clear tool descriptions.
+14. Disabling additional tool calls after reaching the maximum execution limit.
+15. Generating a final LLM response using existing tool results.
+16. Mocking LLM responses to test tool-loop behavior.
 
 ## Conclusion
 
@@ -612,12 +675,14 @@ The application successfully completed all five demonstration questions, includi
 
 The maximum tool execution round handling was improved to allow one final LLM call after reaching the configured limit. Tool calling is disabled during this final call, allowing the model to generate a response from the available tool results.
 
-An additional automated test was added to verify this behavior.
+Additional automated tests were implemented to verify invalid JSON arguments and unexpected tool execution errors.
 
-All eight unit tests passed, and the bonus experiment demonstrated the difference between vague and specific tool descriptions.
+All ten unit tests passed.
+
+The bonus experiment compared vague and clear tool descriptions. The model selected the correct tool in both experiments, demonstrating that the result depends on the model's interpretation of the available tool definitions.
 
 The complete conversation histories were saved in JSON format for submission and evaluation.
 
-**Project Status: Completed Successfully.**
+**Project Status: Core Task Completed Successfully.**
 
-**Unit Tests: 8/8 Passed.**
+**Unit Tests: 10/10 Passed.**

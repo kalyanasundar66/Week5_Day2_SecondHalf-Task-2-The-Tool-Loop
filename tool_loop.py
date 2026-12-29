@@ -1,3 +1,4 @@
+
 import json
 import os
 
@@ -7,11 +8,18 @@ from dotenv import load_dotenv
 from config.tool_schemas import TOOLS
 from services.tool_executor import execute_tool
 
+from unittest.mock import MagicMock, patch
 
+# Load environment variables.
 load_dotenv()
 
 MAX_TOOL_ROUNDS = int(os.getenv("MAX_TOOL_ROUNDS", "5"))
 
+if MAX_TOOL_ROUNDS < 1:
+    raise ValueError("MAX_TOOL_ROUNDS must be at least 1.")
+
+
+# Initialize OpenAI-compatible client.
 client = OpenAI(
     api_key=os.getenv("OPENAI_API_KEY"),
     base_url=os.getenv(
@@ -51,7 +59,10 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
     """
     Reusable LLM tool-calling loop.
 
-    Maximum number of tool execution rounds: 5.
+    Executes a maximum of MAX_TOOL_ROUNDS tool rounds.
+    If the maximum is reached, makes one final LLM call
+    with tool calling disabled.
+
     Returns the complete conversation message list.
     """
 
@@ -71,6 +82,7 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
         if print_messages:
             print(f"\n--- LLM Call: Round {round_number} ---")
 
+        # Call the LLM.
         response = client.chat.completions.create(
             model=MODEL_NAME,
             messages=messages,
@@ -88,15 +100,13 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
 
         if assistant_message.tool_calls:
             assistant_entry["tool_calls"] = [
-                tool_call.model_dump(
-                    exclude_none=True
-                )
+                tool_call.model_dump(exclude_none=True)
                 for tool_call in assistant_message.tool_calls
             ]
 
         messages.append(assistant_entry)
 
-        # If the model returns normal text, stop the loop.
+        # Stop when the model returns normal text.
         if not assistant_message.tool_calls:
 
             if print_messages:
@@ -105,7 +115,7 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
 
             break
 
-        # Execute every requested tool call.
+        # Execute all requested tool calls in this round.
         for tool_call in assistant_message.tool_calls:
 
             tool_name = tool_call.function.name
@@ -129,7 +139,12 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
                     "error": "Invalid JSON tool arguments."
                 })
 
-            # Append the tool result to the messages.
+            except Exception as error:
+                result = json.dumps({
+                    "error": f"Unexpected tool execution error: {error}"
+                })
+
+            # Append the tool result to the conversation.
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -140,13 +155,15 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
             if print_messages:
                 print(f"Tool Result: {result}")
 
-               # If the maximum tool rounds are reached,
-               # make one final LLM call without tools.
+        # If the maximum tool rounds are reached,
+        # make one final LLM call without tools.
         if round_number == MAX_TOOL_ROUNDS:
 
             if print_messages:
                 print("\nMaximum tool rounds reached.")
-                print("Generating final response from available tool results...")
+                print(
+                    "Generating final response from available tool results..."
+                )
 
             final_response = client.chat.completions.create(
                 model=MODEL_NAME,
@@ -167,9 +184,10 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
 
     return messages
 
+
 def print_conversation(messages: list):
     """
-    Print the complete conversation.
+    Print the complete conversation message list.
     """
 
     print("\n" + "=" * 70)
@@ -180,4 +198,11 @@ def print_conversation(messages: list):
 
         print(f"\nMESSAGE {index}")
         print("-" * 50)
-        print(json.dumps(message, indent=4, ensure_ascii=False))
+
+        print(
+            json.dumps(
+                message,
+                indent=4,
+                ensure_ascii=False
+            )
+        )
