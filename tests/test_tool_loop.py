@@ -9,7 +9,9 @@ from tools.tool_functions import (
 )
 
 from services.tool_executor import execute_tool
+from unittest.mock import MagicMock, patch
 
+import tool_loop
 
 def test_get_order_status():
 
@@ -71,3 +73,61 @@ def test_unknown_tool():
     )
 
     assert "error" in json.loads(result)
+    
+def test_max_tool_rounds_generates_final_response():
+
+    tool_call = MagicMock()
+    tool_call.id = "call_test123"
+    tool_call.function.name = "get_order_status"
+    tool_call.function.arguments = '{"order_id": "ORD001"}'
+
+    assistant_message = MagicMock()
+    assistant_message.content = None
+    assistant_message.tool_calls = [tool_call]
+    assistant_message.model_dump.return_value = {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": [
+            {
+                "id": "call_test123",
+                "type": "function",
+                "function": {
+                    "name": "get_order_status",
+                    "arguments": '{"order_id": "ORD001"}'
+                }
+            }
+        ]
+    }
+
+    tool_response = MagicMock()
+    tool_response.choices[0].message = assistant_message
+
+    final_response = MagicMock()
+    final_response.choices[0].message.content = (
+        "Order ORD001 is shipped."
+    )
+
+    with patch.object(tool_loop, "MAX_TOOL_ROUNDS", 1), \
+         patch.object(
+             tool_loop.client.chat.completions,
+             "create",
+             side_effect=[tool_response, final_response]
+         ) as mock_create, \
+         patch.object(
+             tool_loop,
+             "execute_tool",
+             return_value='{"order_id":"ORD001","status":"Shipped"}'
+         ):
+
+        messages = tool_loop.run_tool_loop(
+            "What is the status of order ORD001?",
+            print_messages=False
+        )
+
+    assert mock_create.call_count == 2
+
+    # The final LLM call must disable further tool calls.
+    assert mock_create.call_args_list[1].kwargs["tool_choice"] == "none"
+
+    # Verify that the final answer was added to the conversation.
+    assert messages[-1]["content"] == "Order ORD001 is shipped."

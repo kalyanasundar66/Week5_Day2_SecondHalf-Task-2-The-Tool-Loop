@@ -140,22 +140,32 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
             if print_messages:
                 print(f"Tool Result: {result}")
 
-        # On the fifth round, stop without making a sixth LLM call.
+               # If the maximum tool rounds are reached,
+               # make one final LLM call without tools.
         if round_number == MAX_TOOL_ROUNDS:
 
             if print_messages:
                 print("\nMaximum tool rounds reached.")
+                print("Generating final response from available tool results...")
+
+            final_response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=messages,
+                tool_choice="none"
+            )
+
+            final_answer = final_response.choices[0].message.content
 
             messages.append({
                 "role": "assistant",
-                "content": (
-                    "The maximum tool execution rounds were reached. "
-                    "Please try a simpler request."
-                )
+                "content": final_answer
             })
 
-    return messages
+            if print_messages:
+                print("\nAssistant Final Answer:")
+                print(final_answer)
 
+    return messages
 
 def print_conversation(messages: list):
     """

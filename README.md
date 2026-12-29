@@ -9,6 +9,8 @@ The application allows an LLM to identify when an external tool is required, exe
 
 The tool loop continues until the model returns a normal text response or the maximum of 5 tool execution rounds is reached.
 
+When the maximum tool execution rounds are reached, the application makes one final LLM call with tool calling disabled so the model can generate a response using the available tool results.
+
 ## Objectives
 
 - Create three Python tools.
@@ -19,9 +21,12 @@ The tool loop continues until the model returns a normal text response or the ma
 - Call the LLM again after tool execution.
 - Stop when the model returns a normal text response.
 - Limit tool execution to a maximum of 5 rounds.
+- Generate a final response after reaching the maximum tool rounds.
+- Support multiple tool calls in a single round.
 - Test five different user questions.
 - Print the complete conversation message list.
 - Demonstrate the effect of vague versus clear tool descriptions.
+- Test the maximum-round fallback using Pytest.
 
 ## Technologies Used
 
@@ -58,7 +63,6 @@ The Tool Loop/
 │   ├── .gitkeep
 │   └── conversations.json
 │
-├── .env
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -67,6 +71,8 @@ The Tool Loop/
 ├── bonus.py
 └── README.md
 ```
+
+Note: `.env` is a local configuration file and is excluded from Git tracking. Create it locally using `.env.example`.
 
 ## Tools Implemented
 
@@ -162,7 +168,9 @@ The reusable tool loop is implemented in `tool_loop.py`.
 7. Append the tool execution result to the message list.
 8. Call the LLM again with the updated conversation.
 9. Continue until the LLM returns normal text.
-10. Stop after a maximum of 5 tool execution rounds.
+10. Stop further tool execution after a maximum of 5 rounds.
+11. If the maximum rounds are reached, make one final LLM call with `tool_choice="none"`.
+12. Append the final LLM response to the conversation history.
 
 ### Workflow Diagram
 
@@ -175,7 +183,10 @@ flowchart TD
     E --> F[Append Tool Results]
     F --> G{Maximum 5 Rounds?}
     G -->|No| B
-    G -->|Yes| H[Stop Tool Loop]
+    G -->|Yes| H[Final LLM Call]
+    H --> I[Disable Tool Calling]
+    I --> J[Generate Final Response]
+    J --> K[Return Conversation]
 ```
 
 ### Important Implementation Details
@@ -187,6 +198,9 @@ flowchart TD
 - Handles invalid JSON arguments and tool execution errors.
 - Returns the complete conversation message list.
 - Prevents a sixth tool execution round.
+- Makes one final LLM call after reaching the maximum tool execution rounds.
+- Uses `tool_choice="none"` for the final call to prevent additional tool execution.
+- Appends the final assistant response to the conversation history.
 
 ## Configuration
 
@@ -245,7 +259,7 @@ pip install -r requirements.txt
 
 ### Step 4: Configure Environment Variables
 
-Create the `.env` file and add your Ollama configuration.
+Create a local `.env` file and add your Ollama configuration.
 
 ### Step 5: Verify Ollama
 
@@ -429,7 +443,7 @@ pytest -v
 ```text
 ============================= test session starts =============================
 
-collected 7 items
+collected 8 items
 
 tests/test_tool_loop.py::test_get_order_status PASSED
 tests/test_tool_loop.py::test_get_customer PASSED
@@ -438,8 +452,9 @@ tests/test_tool_loop.py::test_invalid_discount PASSED
 tests/test_tool_loop.py::test_unknown_order PASSED
 tests/test_tool_loop.py::test_execute_tool PASSED
 tests/test_tool_loop.py::test_unknown_tool PASSED
+tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
 
-============================= 7 passed in 0.13s ===============================
+============================= 8 passed in 2.23s ===============================
 ```
 
 ### Unit Test Summary
@@ -453,8 +468,31 @@ tests/test_tool_loop.py::test_unknown_tool PASSED
 | Unknown order handling | PASS |
 | Tool execution | PASS |
 | Unknown tool handling | PASS |
+| Maximum tool rounds final response | PASS |
 
-**Final Result: 7/7 tests passed.**
+**Final Result: 8/8 tests passed.**
+
+### Maximum Tool Rounds Test
+
+An additional automated test was implemented to verify the maximum tool execution round behavior.
+
+The test verifies:
+
+1. The tool is executed successfully.
+2. The configured maximum tool execution round is reached.
+3. One additional LLM call is made to generate the final response.
+4. The final LLM call uses `tool_choice="none"`.
+5. The final assistant response is appended to the conversation message list.
+
+The test uses mocked LLM responses and does not require repeated real API calls.
+
+**Test Name:**
+
+```python
+test_max_tool_rounds_generates_final_response
+```
+
+**Result: PASS**
 
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
 
@@ -560,6 +598,9 @@ This demonstrates how the conversation message list is maintained throughout the
 10. Handling tool execution errors.
 11. Testing LLM tool integrations.
 12. Importance of clear tool descriptions.
+13. Disabling additional tool calls after reaching the maximum execution limit.
+14. Generating a final LLM response using existing tool results.
+15. Mocking LLM responses to test tool-loop behavior.
 
 ## Conclusion
 
@@ -569,8 +610,14 @@ Three tools were created for order tracking, customer information retrieval, and
 
 The application successfully completed all five demonstration questions, including multiple tool calls in one round and a question that required no tool execution.
 
-All seven unit tests passed, and the bonus experiment demonstrated the difference between vague and specific tool descriptions.
+The maximum tool execution round handling was improved to allow one final LLM call after reaching the configured limit. Tool calling is disabled during this final call, allowing the model to generate a response from the available tool results.
+
+An additional automated test was added to verify this behavior.
+
+All eight unit tests passed, and the bonus experiment demonstrated the difference between vague and specific tool descriptions.
 
 The complete conversation histories were saved in JSON format for submission and evaluation.
 
 **Project Status: Completed Successfully.**
+
+**Unit Tests: 8/8 Passed.**
