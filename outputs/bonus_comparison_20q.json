@@ -1,0 +1,3556 @@
+{
+    "model": "qwen2.5:3b",
+    "temperature": 0.5,
+    "total_questions_per_trial": 20,
+    "total_trials": 5,
+    "total_calls_per_condition": 100,
+    "experiment_design": {
+        "neutral_tool_names": true,
+        "neutral_argument_names": true,
+        "same_system_prompt": true,
+        "same_parameter_schemas": true,
+        "only_function_descriptions_changed": true,
+        "tool_choice": "required",
+        "parallel_tool_calls": false
+    },
+    "vague": {
+        "total_correct": 20,
+        "total_questions": 100,
+        "accuracy": 20.0,
+        "trials": [
+            {
+                "trial": 1,
+                "correct": 3,
+                "total": 20,
+                "accuracy": 15.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 4,
+                                    "input_d": 0
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 0.2
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5,
+                                    "input_d": 12000
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": null,
+                        "correct": false
+                    }
+                ]
+            },
+            {
+                "trial": 2,
+                "correct": 5,
+                "total": 20,
+                "accuracy": 25.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 4,
+                                    "input_d": 0
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 0.2
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5,
+                                    "input_d": 12000
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": null,
+                        "correct": false
+                    }
+                ]
+            },
+            {
+                "trial": 3,
+                "correct": 4,
+                "total": 20,
+                "accuracy": 20.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 4,
+                                    "input_d": 0
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_d": 0.2,
+                                    "input_c": 5000
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_d": 12000,
+                                    "input_c": 5
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": null,
+                        "correct": false
+                    }
+                ]
+            },
+            {
+                "trial": 4,
+                "correct": 4,
+                "total": 20,
+                "accuracy": 20.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 4,
+                                    "input_d": 0
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 0.2
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5,
+                                    "input_d": 12000
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": null,
+                        "correct": false
+                    }
+                ]
+            },
+            {
+                "trial": 5,
+                "correct": 4,
+                "total": 20,
+                "accuracy": 20.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 4,
+                                    "input_d": 0
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 0.2
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": null,
+                        "correct": false
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5,
+                                    "input_d": 12000
+                                }
+                            }
+                        ],
+                        "correct": false
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": null,
+                        "correct": false
+                    }
+                ]
+            }
+        ]
+    },
+    "clear": {
+        "total_correct": 100,
+        "total_questions": 100,
+        "accuracy": 100.0,
+        "trials": [
+            {
+                "trial": 1,
+                "correct": 20,
+                "total": 20,
+                "accuracy": 100.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 1000,
+                                    "input_d": 10
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 20
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 2000,
+                                    "input_d": 15
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 800,
+                                    "input_d": 25
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_d": 5,
+                                    "input_c": 12000
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 7500,
+                                    "input_d": 30
+                                }
+                            }
+                        ],
+                        "correct": true
+                    }
+                ]
+            },
+            {
+                "trial": 2,
+                "correct": 20,
+                "total": 20,
+                "accuracy": 100.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 1000,
+                                    "input_d": 10
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 20
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 2000,
+                                    "input_d": 15
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 800,
+                                    "input_d": 25
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 12000,
+                                    "input_d": 5
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 7500,
+                                    "input_d": 30
+                                }
+                            }
+                        ],
+                        "correct": true
+                    }
+                ]
+            },
+            {
+                "trial": 3,
+                "correct": 20,
+                "total": 20,
+                "accuracy": 100.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 1000,
+                                    "input_d": 10
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 20
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 2000,
+                                    "input_d": 15
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 800,
+                                    "input_d": 25
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 12000,
+                                    "input_d": 5
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 7500,
+                                    "input_d": 30
+                                }
+                            }
+                        ],
+                        "correct": true
+                    }
+                ]
+            },
+            {
+                "trial": 4,
+                "correct": 20,
+                "total": 20,
+                "accuracy": 100.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 1000,
+                                    "input_d": 10
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 20
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 2000,
+                                    "input_d": 15
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 800,
+                                    "input_d": 25
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 12000,
+                                    "input_d": 5
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 7500,
+                                    "input_d": 30
+                                }
+                            }
+                        ],
+                        "correct": true
+                    }
+                ]
+            },
+            {
+                "trial": 5,
+                "correct": 20,
+                "total": 20,
+                "accuracy": 100.0,
+                "results": [
+                    {
+                        "question_id": 1,
+                        "category": "order",
+                        "question": "Please check the delivery status of order ORD001.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 2,
+                        "category": "order",
+                        "question": "Has order ORD002 been shipped?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 3,
+                        "category": "order",
+                        "question": "Find out whether order ORD003 has been delivered.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 4,
+                        "category": "order",
+                        "question": "I need the current processing status for ORD004.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 5,
+                        "category": "order",
+                        "question": "Where is my package? The order number is ORD005.",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 6,
+                        "category": "order",
+                        "question": "Can you track order ORD006 and tell me its status?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 7,
+                        "category": "order",
+                        "question": "When should order ORD007 arrive?",
+                        "expected_tool": "lookup_a",
+                        "expected_arguments": {
+                            "input_a": "ORD007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_a",
+                                "arguments": {
+                                    "input_a": "ORD007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 8,
+                        "category": "customer",
+                        "question": "Find the profile information for customer CUST001.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST001"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST001"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 9,
+                        "category": "customer",
+                        "question": "What is the email address of customer CUST002?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST002"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST002"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 10,
+                        "category": "customer",
+                        "question": "Please check the membership level of CUST003.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST003"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST003"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 11,
+                        "category": "customer",
+                        "question": "I need the name and account details for CUST004.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST004"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST004"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 12,
+                        "category": "customer",
+                        "question": "Look up customer CUST005 and show their profile.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST005"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST005"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 13,
+                        "category": "customer",
+                        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST006"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST006"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 14,
+                        "category": "customer",
+                        "question": "Retrieve the contact information for CUST007.",
+                        "expected_tool": "lookup_b",
+                        "expected_arguments": {
+                            "input_b": "CUST007"
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_b",
+                                "arguments": {
+                                    "input_b": "CUST007"
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 15,
+                        "category": "discount",
+                        "question": "Calculate a 10 percent discount on 1000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 1000,
+                            "input_d": 10
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 1000,
+                                    "input_d": 10
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 16,
+                        "category": "discount",
+                        "question": "What is the final price after a 20% discount on 5000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 5000,
+                            "input_d": 20
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 5000,
+                                    "input_d": 20
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 17,
+                        "category": "discount",
+                        "question": "Find the savings when 15 percent is deducted from 2000.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 2000,
+                            "input_d": 15
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 2000,
+                                    "input_d": 15
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 18,
+                        "category": "discount",
+                        "question": "Apply a 25 percent discount to an amount of 800.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 800,
+                            "input_d": 25
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 800,
+                                    "input_d": 25
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 19,
+                        "category": "discount",
+                        "question": "How much do I save with a 5% discount on 12000?",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 12000,
+                            "input_d": 5
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 12000,
+                                    "input_d": 5
+                                }
+                            }
+                        ],
+                        "correct": true
+                    },
+                    {
+                        "question_id": 20,
+                        "category": "discount",
+                        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+                        "expected_tool": "lookup_c",
+                        "expected_arguments": {
+                            "input_c": 7500,
+                            "input_d": 30
+                        },
+                        "selected": [
+                            {
+                                "tool": "lookup_c",
+                                "arguments": {
+                                    "input_c": 7500,
+                                    "input_d": 30
+                                }
+                            }
+                        ],
+                        "correct": true
+                    }
+                ]
+            }
+        ]
+    },
+    "vague_categories": {
+        "order": {
+            "correct": 15,
+            "total": 35,
+            "accuracy": 42.857142857142854
+        },
+        "customer": {
+            "correct": 5,
+            "total": 35,
+            "accuracy": 14.285714285714285
+        },
+        "discount": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+        }
+    },
+    "clear_categories": {
+        "order": {
+            "correct": 35,
+            "total": 35,
+            "accuracy": 100.0
+        },
+        "customer": {
+            "correct": 35,
+            "total": 35,
+            "accuracy": 100.0
+        },
+        "discount": {
+            "correct": 30,
+            "total": 30,
+            "accuracy": 100.0
+        }
+    },
+    "accuracy_difference_percentage_points": 80.0
+}

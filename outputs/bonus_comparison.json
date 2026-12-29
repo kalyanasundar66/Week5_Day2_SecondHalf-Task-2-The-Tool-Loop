@@ -1,104 +1,88 @@
 {
-    "model": "qwen2.5:1.5b",
+    "model": "qwen2.5:3b",
+    "experiment": "Controlled tool description comparison",
+    "neutral_tool_names": true,
+    "neutral_argument_names": true,
+    "neutral_system_prompt": true,
     "total_questions": 5,
-    "vague_accuracy": 100.0,
+    "vague_correct": 0,
+    "clear_correct": 5,
+    "vague_accuracy": 0.0,
     "clear_accuracy": 100.0,
     "vague_results": [
         {
             "question": "I have order ORD001 and customer CUST001. I want to know the customer's name, email, and membership level. Please look this up.",
-            "expected_tool": "get_customer",
+            "expected_tool": "lookup_b",
             "expected_arguments": {
-                "customer_id": "CUST001"
+                "input_b": "CUST001"
             },
             "selected": [
                 {
-                    "tool": "get_customer",
+                    "tool": "lookup_b",
                     "arguments": {
-                        "customer_id": "CUST001"
+                        "input_b": "customer/CUST001"
                     }
                 }
             ],
-            "correct": true
+            "correct": false
         },
         {
             "question": "Check the shipping status of order ORD002. Has this order been shipped?",
-            "expected_tool": "get_order_status",
+            "expected_tool": "lookup_a",
             "expected_arguments": {
-                "order_id": "ORD002"
+                "input_a": "ORD002"
             },
-            "selected": [
-                {
-                    "tool": "get_order_status",
-                    "arguments": {
-                        "order_id": "ORD002"
-                    }
-                }
-            ],
-            "correct": true
+            "selected": null,
+            "correct": false
         },
         {
             "question": "I am checking order ORD003. I need to know the delivery status, not the customer's profile.",
-            "expected_tool": "get_order_status",
+            "expected_tool": "lookup_a",
             "expected_arguments": {
-                "order_id": "ORD003"
+                "input_a": "ORD003"
             },
             "selected": [
                 {
-                    "tool": "get_order_status",
+                    "tool": "lookup_a",
                     "arguments": {
-                        "order_id": "ORD003"
+                        "input_a": "check_delivery_status_ORD003"
                     }
                 }
             ],
-            "correct": true
+            "correct": false
         },
         {
             "question": "Customer CUST003 needs their account information. Please provide their name and membership level.",
-            "expected_tool": "get_customer",
+            "expected_tool": "lookup_b",
             "expected_arguments": {
-                "customer_id": "CUST003"
+                "input_b": "CUST003"
             },
-            "selected": [
-                {
-                    "tool": "get_customer",
-                    "arguments": {
-                        "customer_id": "CUST003"
-                    }
-                }
-            ],
-            "correct": true
+            "selected": null,
+            "correct": false
         },
         {
             "question": "Please calculate a 20 percent discount on 5000. I do not need order or customer information.",
-            "expected_tool": "calculate_discount",
+            "expected_tool": "lookup_c",
             "expected_arguments": {
-                "amount": 5000,
-                "percent": 20
+                "input_c": 5000,
+                "input_d": 20
             },
-            "selected": [
-                {
-                    "tool": "calculate_discount",
-                    "arguments": {
-                        "amount": 5000,
-                        "percent": 20
-                    }
-                }
-            ],
-            "correct": true
+            "selected": null,
+            "correct": false
         }
     ],
     "clear_results": [
         {
             "question": "I have order ORD001 and customer CUST001. I want to know the customer's name, email, and membership level. Please look this up.",
-            "expected_tool": "get_customer",
+            "expected_tool": "lookup_b",
             "expected_arguments": {
-                "customer_id": "CUST001"
+                "input_b": "CUST001"
             },
             "selected": [
                 {
-                    "tool": "get_customer",
+                    "tool": "lookup_b",
                     "arguments": {
-                        "customer_id": "CUST001"
+                        "input_b": "CUST001"
                     }
                 }
             ],
@@ -106,15 +90,15 @@
         },
         {
             "question": "Check the shipping status of order ORD002. Has this order been shipped?",
-            "expected_tool": "get_order_status",
+            "expected_tool": "lookup_a",
             "expected_arguments": {
-                "order_id": "ORD002"
+                "input_a": "ORD002"
             },
             "selected": [
                 {
-                    "tool": "get_order_status",
+                    "tool": "lookup_a",
                     "arguments": {
-                        "order_id": "ORD002"
+                        "input_a": "ORD002"
                     }
                 }
             ],
@@ -122,15 +106,15 @@
         },
         {
             "question": "I am checking order ORD003. I need to know the delivery status, not the customer's profile.",
-            "expected_tool": "get_order_status",
+            "expected_tool": "lookup_a",
             "expected_arguments": {
-                "order_id": "ORD003"
+                "input_a": "ORD003"
             },
             "selected": [
                 {
-                    "tool": "get_order_status",
+                    "tool": "lookup_a",
                     "arguments": {
-                        "order_id": "ORD003"
+                        "input_a": "ORD003"
                     }
                 }
             ],
@@ -138,15 +122,15 @@
         },
         {
             "question": "Customer CUST003 needs their account information. Please provide their name and membership level.",
-            "expected_tool": "get_customer",
+            "expected_tool": "lookup_b",
             "expected_arguments": {
-                "customer_id": "CUST003"
+                "input_b": "CUST003"
             },
             "selected": [
                 {
-                    "tool": "get_customer",
+                    "tool": "lookup_b",
                     "arguments": {
-                        "customer_id": "CUST003"
+                        "input_b": "CUST003"
                     }
                 }
             ],
@@ -154,17 +138,17 @@
         },
         {
             "question": "Please calculate a 20 percent discount on 5000. I do not need order or customer information.",
-            "expected_tool": "calculate_discount",
+            "expected_tool": "lookup_c",
             "expected_arguments": {
-                "amount": 5000,
-                "percent": 20
+                "input_c": 5000,
+                "input_d": 20
             },
             "selected": [
                 {
-                    "tool": "calculate_discount",
+                    "tool": "lookup_c",
                     "arguments": {
-                        "amount": 5000,
-                        "percent": 20
+                        "input_c": 5000,
+                        "input_d": 20
                     }
                 }
             ],

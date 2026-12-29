@@ -36,7 +36,7 @@ When the maximum tool execution rounds are reached, the application makes one fi
 - Python 3.14.10
 - OpenAI Python SDK
 - Ollama
-- Qwen2.5:1.5b
+- Qwen2.5:3b
 - python-dotenv
 - Pytest 9.2.0
 - JSON
@@ -65,7 +65,8 @@ The Tool Loop/
 ├── outputs/
 │   ├── .gitkeep
 │   ├── conversations.json
-│   └── bonus_comparison.json
+│   ├── bonus_comparison.json
+│   └── bonus_comparison_20q.json
 │
 ├── .env
 ├── .env.example
@@ -256,22 +257,28 @@ Example configuration:
 ```env
 OPENAI_API_KEY=ollama
 OPENAI_BASE_URL=http://localhost:11434/v1
-MODEL_NAME=qwen2.5:1.5b
+MODEL_NAME=qwen2.5:3b
 MAX_TOOL_ROUNDS=5
 ```
 
 ### Local Model
 
-The project uses the following Ollama model:
+The project uses the following Ollama model for the current configuration and bonus experiment:
 
 ```text
-qwen2.5:1.5b
+qwen2.5:3b
 ```
 
 Check installed models:
 
 ```powershell
 ollama list
+```
+
+Pull the model if it is not installed:
+
+```powershell
+ollama pull qwen2.5:3b
 ```
 
 Check whether Ollama is running:
@@ -304,7 +311,7 @@ pip install -r requirements.txt
 
 ### Step 4: Configure Environment Variables
 
-Create a local `.env` file and add your Ollama configuration.
+Create a local `.env` file and add your Ollama configuration using `.env.example` as a reference.
 
 ### Step 5: Verify Ollama
 
@@ -312,7 +319,7 @@ Create a local `.env` file and add your Ollama configuration.
 ollama list
 ```
 
-Make sure `qwen2.5:1.5b` is available.
+Make sure `qwen2.5:3b` is available.
 
 ## Running the Application
 
@@ -481,12 +488,12 @@ Run the tests:
 python -m pytest -v
 ```
 
-### Latest Recorded Execution Result
+### Recorded Execution Result
 
 **Environment:** Windows, Python 3.14.10, Pytest 9.2.0
 
 ```text
-27 passed in 2.51s
+27 passed
 ```
 
 ### Unit Test Summary
@@ -521,7 +528,7 @@ python -m pytest -v
 | Whitespace assistant content validation | PASS |
 | Empty user question validation | PASS |
 
-**Recorded Result: 27/27 tests passed in 2.51 seconds.**
+**Recorded Result: 27/27 tests passed.**
 
 ## Maximum Tool Rounds Test
 
@@ -610,24 +617,37 @@ All these validation tests passed in the recorded test run.
 
 ### Objective
 
-Compare how vague and clear tool descriptions influence LLM tool selection.
+Compare how vague and clear tool descriptions influence LLM tool selection and argument selection.
 
-The experiment uses two different tool-description configurations and evaluates five questions using each configuration.
+The experiment uses two different tool-description configurations:
+
+1. Vague descriptions.
+2. Clear descriptions.
+
+The comparison uses the same model, questions, neutral tool names, argument names, and shared system prompt for both configurations. The tool descriptions are the variable being compared.
 
 ### Experimental Setup
 
 | Configuration | Details |
 |---|---|
-| Model | Qwen2.5:1.5b |
+| Model | Qwen2.5:3b |
 | Runtime | Ollama |
-| Vague descriptions | Generic descriptions such as "Gets information." |
+| Vague descriptions | Generic descriptions that do not explain the tool's purpose |
 | Clear descriptions | Specific purpose, required inputs, returned information, and usage restrictions |
-| Test questions | 5 |
-| Total tool-selection attempts | 10 |
+| Test questions | 20 |
+| Trials per question | 5 |
+| Total attempts per configuration | 100 |
+| Tool selection mode | `tool_choice="required"` |
+
+Each configuration uses 20 questions and repeats each question five times.
+
+This produces 100 tool-selection attempts for vague descriptions and 100 for clear descriptions.
 
 ### Experiment 1: Vague Tool Descriptions
 
-The three tools use generic descriptions:
+The vague configuration uses generic tool descriptions that provide little information about the purpose of each tool.
+
+Examples:
 
 ```python
 "description": "Gets information."
@@ -639,89 +659,110 @@ For the discount tool:
 "description": "Calculates something."
 ```
 
-These descriptions do not explain:
+These descriptions do not clearly explain:
 
 - When the tool should be used.
 - What input it requires.
 - What information it returns.
-- When the tool should not be used.
+- When it should not be used.
 
 ### Experiment 2: Clear Tool Descriptions
 
-The `get_order_status` tool explains that it should be used for order shipping, processing, delivery status, and estimated delivery date.
+The clear descriptions provide specific information about each tool.
 
-The `get_customer` tool explains that it should be used for customer name, email address, and membership information.
+**get_order_status**
 
-The `calculate_discount` tool explains that it should be used for percentage discounts, savings, and final payable price.
+Explains that the tool should be used for order shipping, processing, delivery status, and estimated delivery date.
 
-The clear descriptions also specify required inputs, expected outputs, and situations where each tool should not be used.
+**get_customer**
 
-### Five Test Questions
+Explains that the tool should be used for customer name, email address, and membership information.
 
-| Test | Question | Expected Tool |
-|---|---|---|
-| 1 | I have order ORD001 and customer CUST001. I want the customer's name, email, and membership level. | get_customer |
-| 2 | Check the shipping status of order ORD002. Has this order been shipped? | get_order_status |
-| 3 | I am checking order ORD003. I need to know the delivery status, not the customer's profile. | get_order_status |
-| 4 | Customer CUST003 needs their account information. Provide their name and membership level. | get_customer |
-| 5 | Calculate a 20 percent discount on 5000. | calculate_discount |
+**calculate_discount**
 
-### Actual Latest Execution Results
+Explains that the tool should be used for percentage discounts, savings, and final payable price.
 
-**Experiment 1: Vague Descriptions**
+The descriptions also specify required inputs, expected outputs, and situations where each tool should not be used.
 
-```text
-Total Questions: 5
-Correct Selections: 5
-Incorrect Selections: 0
-Accuracy: 100.00%
-```
+### Experimental Results
 
-**Experiment 2: Clear Descriptions**
+The following table reports the observed results from the different runs.
+
+| Experiment | Temperature | Vague Accuracy | Clear Accuracy |
+|---|---:|---:|---:|
+| Initial 20-question run | 0.2 | 20% | 100% |
+| Revised shared system prompt | 0.2 | 22% | 100% |
+| Latest run | 0.5 | 20% | 100% |
+
+**Latest execution:**
 
 ```text
-Total Questions: 5
-Correct Selections: 5
-Incorrect Selections: 0
-Accuracy: 100.00%
+Model: qwen2.5:3b
+Temperature: 0.5
+
+Total Questions: 20
+Trials per Question: 5
+Total Attempts per Configuration: 100
+
+Vague Description Accuracy: 20%
+Clear Description Accuracy: 100%
 ```
 
-### Final Comparison
+### Latest Category-wise Results
+
+The latest temperature 0.5 experiment produced the following vague-description results:
+
+| Category | Attempts | Correct | Accuracy |
+|---|---:|---:|---:|
+| Order status | 35 | 15 | 42.86% |
+| Customer details | 35 | 5 | 14.29% |
+| Discount calculation | 30 | 0 | 0% |
+| **Total** | **100** | **20** | **20%** |
+
+The clear-description configuration achieved 100% accuracy across the 100 attempts in this experiment.
+
+### Best Observed Vague-Description Result
+
+In the revised shared-system-prompt run at temperature 0.2, vague descriptions achieved 22% accuracy.
 
 | Metric | Vague Descriptions | Clear Descriptions |
 |---|---:|---:|
-| Total questions | 5 | 5 |
-| Correct selections | 5 | 5 |
-| Incorrect selections | 0 | 0 |
-| Accuracy | 100% | 100% |
+| Total attempts | 100 | 100 |
+| Correct selections | 22 | 100 |
+| Incorrect selections | 78 | 0 |
+| Accuracy | 22% | 100% |
 
-### Question-wise Comparison
-
-| Question | Vague | Clear |
-|---|---|---|
-| 1 – Customer details | CORRECT | CORRECT |
-| 2 – Order shipping | CORRECT | CORRECT |
-| 3 – Delivery status | CORRECT | CORRECT |
-| 4 – Customer account | CORRECT | CORRECT |
-| 5 – Discount calculation | CORRECT | CORRECT |
+This was the best observed vague-description result among the recorded experiments.
 
 ### Observation
 
-Qwen2.5:1.5b selected the correct tool and arguments in all five test cases with both vague and clear descriptions.
+The experiments show that specific tool descriptions substantially improved tool selection and argument selection in this benchmark.
 
-The vague descriptions did not cause incorrect tool selection in this experiment.
+The latest run achieved:
 
-The model was able to identify the appropriate tools using the function names, parameter names, and user requests.
+- 20% accuracy with vague descriptions.
+- 100% accuracy with clear descriptions.
 
-Although clear descriptions did not improve measured accuracy in this particular experiment, they provide better documentation and explain the purpose, required inputs, expected outputs, and usage restrictions of each tool.
+The revised system-prompt run at temperature 0.2 achieved 22% accuracy with vague descriptions and 100% with clear descriptions.
 
-**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports actual results rather than assuming a failure.
+Clear descriptions help the model understand each tool's intended purpose, required parameters, expected results, and usage restrictions.
+
+**Experimental limitations:**
+
+- The benchmark contains 20 questions, each repeated five times. It represents 100 attempts per configuration, not 100 unique questions.
+- The results apply to the tested model, prompts, schemas, and questions. They do not guarantee the same accuracy with other models or datasets.
+- `tool_choice="required"` forces a tool call. Therefore, this experiment evaluates tool selection and argument correctness rather than whether a tool is necessary for a user question.
+- The vague-description results are actual observed results and should not be artificially changed to produce a desired accuracy.
 
 ### Bonus Experiment Conclusion
 
-Both configurations achieved 100% accuracy in this experiment.
+The experiment demonstrates that clear tool descriptions can improve LLM tool selection and argument accuracy.
 
-The experiment successfully compares vague and clear tool descriptions, but does not demonstrate an accuracy improvement because both configurations achieved the same result.
+In the latest run, clear descriptions achieved 100% accuracy compared with 20% for vague descriptions.
+
+The best observed vague-description result was 22% in the revised system-prompt run.
+
+The comparison supports the importance of writing specific and informative tool descriptions when building reliable LLM tool-calling applications.
 
 ### Running the Bonus Experiment
 
@@ -729,7 +770,13 @@ The experiment successfully compares vague and clear tool descriptions, but does
 python bonus.py
 ```
 
-The comparison results are saved in:
+The 20-question comparison results are saved in:
+
+```text
+outputs/bonus_comparison_20q.json
+```
+
+The earlier bonus comparison output is stored separately in:
 
 ```text
 outputs/bonus_comparison.json
@@ -752,16 +799,20 @@ Each conversation includes:
 - Final assistant response.
 - Execution status.
 
-The bonus experiment results are stored separately in:
+## Bonus Output
+
+The detailed 20-question bonus experiment results are stored in:
 
 ```text
-outputs/bonus_comparison.json
+outputs/bonus_comparison_20q.json
 ```
 
-This file contains:
+This file records the latest 20-question experiment, including:
 
 - Model name.
+- Experiment configuration.
 - Total number of questions.
+- Number of trials.
 - Vague-description accuracy.
 - Clear-description accuracy.
 - Expected tools.
@@ -769,6 +820,14 @@ This file contains:
 - Expected arguments.
 - Selected arguments.
 - Correctness of each selection.
+
+The earlier comparison output is stored in:
+
+```text
+outputs/bonus_comparison.json
+```
+
+Use the 20-question output when reviewing the latest larger experiment.
 
 ## Key Concepts Learned
 
@@ -792,6 +851,8 @@ This file contains:
 18. Handling empty LLM responses.
 19. Testing non-dictionary tool arguments.
 20. Verifying execution limits with automated tests.
+21. Comparing vague and clear tool descriptions.
+22. Evaluating tool-selection accuracy over repeated trials.
 
 ## Conclusion
 
@@ -805,7 +866,9 @@ The maximum tool execution round handling was implemented to allow one final LLM
 
 Additional validation and automated tests were implemented for invalid inputs, malformed JSON arguments, unexpected tool execution errors, empty LLM responses, and maximum tool-round enforcement.
 
-The bonus experiment compared vague and clear tool descriptions across five questions. Both configurations achieved 100% accuracy with the selected model. The results were recorded without claiming an improvement that the experiment did not demonstrate.
+The bonus experiment compared vague and clear tool descriptions across 20 questions and five trials per question.
+
+In the latest experiment, vague descriptions achieved 20% accuracy, while clear descriptions achieved 100% accuracy. The best observed vague-description result across the recorded runs was 22%.
 
 The complete conversation histories and bonus comparison results were saved in JSON format for submission and evaluation.
 
@@ -814,10 +877,10 @@ The complete conversation histories and bonus comparison results were saved in J
 - **Core Task:** Completed Successfully
 - **Main Application:** 5/5 Questions Passed
 - **Unit Tests:** 27/27 Passed
-- **Recorded Test Execution Time:** 2.51 seconds
-- **Bonus Experiment:** 10 Tool-Selection Attempts Completed
-- **Vague Description Accuracy:** 100%
-- **Clear Description Accuracy:** 100%
+- **Bonus Experiment:** 20 Questions × 5 Trials
+- **Latest Vague Description Accuracy:** 20%
+- **Latest Clear Description Accuracy:** 100%
+- **Best Observed Vague Description Accuracy:** 22%
 - **Conversation Output:** Saved
 - **Bonus Comparison Output:** Saved
 

@@ -1,14 +1,15 @@
 
 import json
 import os
+import time
 
 from openai import OpenAI
 from dotenv import load_dotenv
 
 
-# ==================================================
+# ==========================================================
 # 1. CONFIGURATION
-# ==================================================
+# ==========================================================
 
 load_dotenv()
 
@@ -20,274 +21,403 @@ client = OpenAI(
     )
 )
 
-MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:1.5b")
+MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:3b")
+
+TOTAL_TRIALS = 5
+TEMPERATURE = 0.5
+
+OUTPUT_FILE = "outputs/bonus_comparison_20q.json"
 
 
-# ==================================================
-# 2. TEST QUESTIONS
-# ==================================================
+# ==========================================================
+# 2. TEST QUESTIONS - 20 QUESTIONS
+# ==========================================================
 
 TEST_QUESTIONS = [
+
+    # ------------------------------------------------------
+    # ORDER STATUS - 7 QUESTIONS
+    # ------------------------------------------------------
+
     {
-        "question": (
-            "I have order ORD001 and customer CUST001. "
-            "I want to know the customer's name, email, "
-            "and membership level. Please look this up."
-        ),
-        "expected_tool": "get_customer",
+        "id": 1,
+        "category": "order",
+        "question": "Please check the delivery status of order ORD001.",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD001"}
+    },
+    {
+        "id": 2,
+        "category": "order",
+        "question": "Has order ORD002 been shipped?",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD002"}
+    },
+    {
+        "id": 3,
+        "category": "order",
+        "question": "Find out whether order ORD003 has been delivered.",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD003"}
+    },
+    {
+        "id": 4,
+        "category": "order",
+        "question": "I need the current processing status for ORD004.",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD004"}
+    },
+    {
+        "id": 5,
+        "category": "order",
+        "question": "Where is my package? The order number is ORD005.",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD005"}
+    },
+    {
+        "id": 6,
+        "category": "order",
+        "question": "Can you track order ORD006 and tell me its status?",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD006"}
+    },
+    {
+        "id": 7,
+        "category": "order",
+        "question": "When should order ORD007 arrive?",
+        "expected_tool": "lookup_a",
+        "expected_arguments": {"input_a": "ORD007"}
+    },
+
+    # ------------------------------------------------------
+    # CUSTOMER INFORMATION - 7 QUESTIONS
+    # ------------------------------------------------------
+
+    {
+        "id": 8,
+        "category": "customer",
+        "question": "Find the profile information for customer CUST001.",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST001"}
+    },
+    {
+        "id": 9,
+        "category": "customer",
+        "question": "What is the email address of customer CUST002?",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST002"}
+    },
+    {
+        "id": 10,
+        "category": "customer",
+        "question": "Please check the membership level of CUST003.",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST003"}
+    },
+    {
+        "id": 11,
+        "category": "customer",
+        "question": "I need the name and account details for CUST004.",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST004"}
+    },
+    {
+        "id": 12,
+        "category": "customer",
+        "question": "Look up customer CUST005 and show their profile.",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST005"}
+    },
+    {
+        "id": 13,
+        "category": "customer",
+        "question": "Is CUST006 a Silver, Gold, or Platinum member?",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST006"}
+    },
+    {
+        "id": 14,
+        "category": "customer",
+        "question": "Retrieve the contact information for CUST007.",
+        "expected_tool": "lookup_b",
+        "expected_arguments": {"input_b": "CUST007"}
+    },
+
+    # ------------------------------------------------------
+    # DISCOUNT CALCULATIONS - 6 QUESTIONS
+    # ------------------------------------------------------
+
+    {
+        "id": 15,
+        "category": "discount",
+        "question": "Calculate a 10 percent discount on 1000.",
+        "expected_tool": "lookup_c",
         "expected_arguments": {
-            "customer_id": "CUST001"
+            "input_c": 1000,
+            "input_d": 10
         }
     },
     {
-    "question": (
-        "Check the shipping status of order ORD002. "
-        "Has this order been shipped?"
-    ),
-    "expected_tool": "get_order_status",
-    "expected_arguments": {
-        "order_id": "ORD002"
-    }
-},
-    {
-        "question": (
-            "I am checking order ORD003. I need to know "
-            "the delivery status, not the customer's profile."
-        ),
-        "expected_tool": "get_order_status",
+        "id": 16,
+        "category": "discount",
+        "question": "What is the final price after a 20% discount on 5000?",
+        "expected_tool": "lookup_c",
         "expected_arguments": {
-            "order_id": "ORD003"
+            "input_c": 5000,
+            "input_d": 20
         }
     },
     {
-        "question": (
-            "Customer CUST003 needs their account information. "
-            "Please provide their name and membership level."
-        ),
-        "expected_tool": "get_customer",
+        "id": 17,
+        "category": "discount",
+        "question": "Find the savings when 15 percent is deducted from 2000.",
+        "expected_tool": "lookup_c",
         "expected_arguments": {
-            "customer_id": "CUST003"
+            "input_c": 2000,
+            "input_d": 15
         }
     },
     {
-        "question": (
-            "Please calculate a 20 percent discount on 5000. "
-            "I do not need order or customer information."
-        ),
-        "expected_tool": "calculate_discount",
+        "id": 18,
+        "category": "discount",
+        "question": "Apply a 25 percent discount to an amount of 800.",
+        "expected_tool": "lookup_c",
         "expected_arguments": {
-            "amount": 5000,
-            "percent": 20
+            "input_c": 800,
+            "input_d": 25
+        }
+    },
+    {
+        "id": 19,
+        "category": "discount",
+        "question": "How much do I save with a 5% discount on 12000?",
+        "expected_tool": "lookup_c",
+        "expected_arguments": {
+            "input_c": 12000,
+            "input_d": 5
+        }
+    },
+    {
+        "id": 20,
+        "category": "discount",
+        "question": "Calculate the discount amount and final price for 7500 with a 30 percent discount.",
+        "expected_tool": "lookup_c",
+        "expected_arguments": {
+            "input_c": 7500,
+            "input_d": 30
         }
     }
 ]
 
 
-# ==================================================
-# 3. VAGUE TOOL DESCRIPTIONS
-# ==================================================
+# ==========================================================
+# 3. CREATE TOOL SCHEMAS
+# ==========================================================
 
-VAGUE_TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_order_status",
-            "description": "Gets information.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "order_id": {
-                        "type": "string"
-                    }
-                },
-                "required": ["order_id"],
-                "additionalProperties": False
-            }
+def create_tools(use_clear_descriptions):
+
+    if use_clear_descriptions:
+
+        descriptions = {
+            "lookup_a": (
+                "Use this tool when the user asks about an existing "
+                "order's shipping status, processing status, delivery "
+                "status, tracking information, or estimated arrival. "
+                "Provide the order ID in input_a. Returns the order's "
+                "current status and delivery information. Do not use "
+                "for customer profile or discount questions."
+            ),
+
+            "lookup_b": (
+                "Use this tool when the user asks for customer profile "
+                "information, including customer name, email address, "
+                "contact information, or membership level. Provide the "
+                "customer ID in input_b. Returns customer account "
+                "information. Do not use for order tracking or discounts."
+            ),
+
+            "lookup_c": (
+                "Use this tool when the user asks to calculate a "
+                "percentage discount, savings, discount amount, or "
+                "final payable price. Provide the original amount "
+                "in input_c and the discount percentage in input_d. "
+                "Returns the discount calculation. Do not use for "
+                "order tracking or customer profiles."
+            )
         }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_customer",
-            "description": "Gets information.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "customer_id": {
-                        "type": "string"
-                    }
-                },
-                "required": ["customer_id"],
-                "additionalProperties": False
-            }
+
+    else:
+
+        descriptions = {
+            "lookup_a": "Performs an operation.",
+            "lookup_b": "Gets information.",
+            "lookup_c": "Processes values."
         }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "calculate_discount",
-            "description": "Calculates something.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "amount": {
-                        "type": "number"
+
+    # The parameter schemas are IDENTICAL in both conditions.
+    # Only the function descriptions change.
+
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "lookup_a",
+                "description": descriptions["lookup_a"],
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "input_a": {
+                            "type": "string"
+                        }
                     },
-                    "percent": {
-                        "type": "number"
-                    }
-                },
-                "required": ["amount", "percent"],
-                "additionalProperties": False
+                    "required": ["input_a"],
+                    "additionalProperties": False
+                }
             }
-        }
-    }
-]
-
-
-# ==================================================
-# 4. CLEAR TOOL DESCRIPTIONS
-# ==================================================
-
-CLEAR_TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_order_status",
-            "description": (
-                "Use this tool when the user asks about an "
-                "existing order's shipping status, processing "
-                "status, delivery status, or estimated delivery "
-                "date. Requires an order ID and returns the "
-                "order ID, current status, and estimated "
-                "delivery date. Do not use for customer "
-                "profile questions."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "order_id": {
-                        "type": "string",
-                        "description": "Order ID, such as ORD001."
-                    }
-                },
-                "required": ["order_id"],
-                "additionalProperties": False
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_customer",
-            "description": (
-                "Use this tool when the user asks for customer "
-                "profile information such as name, email address, "
-                "or membership level. Requires a customer ID and "
-                "returns customer account details. Do not use "
-                "for order tracking."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "customer_id": {
-                        "type": "string",
-                        "description": "Customer ID, such as CUST001."
-                    }
-                },
-                "required": ["customer_id"],
-                "additionalProperties": False
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "calculate_discount",
-            "description": (
-                "Use this tool when the user asks to calculate "
-                "a percentage discount, discount amount, savings, "
-                "or final payable price. Requires the original "
-                "amount and discount percentage. Returns the "
-                "discount amount and final price. Do not use "
-                "for order tracking or customer profile questions."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "amount": {
-                        "type": "number",
-                        "description": "Original amount before discount."
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "lookup_b",
+                "description": descriptions["lookup_b"],
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "input_b": {
+                            "type": "string"
+                        }
                     },
-                    "percent": {
-                        "type": "number",
-                        "description": "Discount percentage, from 0 to 100."
-                    }
-                },
-                "required": ["amount", "percent"],
-                "additionalProperties": False
+                    "required": ["input_b"],
+                    "additionalProperties": False
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "lookup_c",
+                "description": descriptions["lookup_c"],
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "input_c": {
+                            "type": "number"
+                        },
+                        "input_d": {
+                            "type": "number"
+                        }
+                    },
+                    "required": ["input_c", "input_d"],
+                    "additionalProperties": False
+                }
             }
         }
-    }
-]
+    ]
 
 
-# ==================================================
-# 5. VALIDATE SELECTION
-# ==================================================
+# ==========================================================
+# 4. NORMALIZE ARGUMENTS
+# ==========================================================
+
+def normalize_arguments(arguments):
+
+    normalized = {}
+
+    if not isinstance(arguments, dict):
+        return {}
+
+    for key, value in arguments.items():
+
+        # Handle nested values returned by some local models.
+        if isinstance(value, dict) and "value" in value:
+            value = value["value"]
+
+        normalized[key] = value
+
+    return normalized
+
+
+# ==========================================================
+# 5. CHECK TOOL SELECTION
+# ==========================================================
 
 def is_correct(selection, expected_tool, expected_arguments):
 
-    if not selection:
-        return False
-
-    if len(selection) != 1:
+    if not selection or len(selection) != 1:
         return False
 
     selected = selection[0]
 
-    return (
-        selected["tool"] == expected_tool
-        and selected["arguments"] == expected_arguments
-    )
+    if selected["tool"] != expected_tool:
+        return False
+
+    actual_arguments = selected["arguments"]
+
+    if set(actual_arguments.keys()) != set(expected_arguments.keys()):
+        return False
+
+    for key, expected_value in expected_arguments.items():
+
+        actual_value = actual_arguments.get(key)
+
+        # Prevent booleans from being accepted as numbers.
+        if isinstance(expected_value, (int, float)):
+            if isinstance(actual_value, bool):
+                return False
+
+            if not isinstance(actual_value, (int, float)):
+                return False
+
+            if actual_value != expected_value:
+                return False
+
+        else:
+            if actual_value != expected_value:
+                return False
+
+    return True
 
 
-# ==================================================
-# 6. RUN ONE TOOL-SELECTION TEST
-# ==================================================
+# ==========================================================
+# 6. CALL MODEL
+# ==========================================================
 
 def test_tool_selection(question, tools):
 
     try:
+
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are a tool-selection assistant. "
-                        "You MUST call exactly one appropriate tool for every request. "
-                        "Never return a normal text answer instead of a tool call. "
-                        "Choose the tool based on the user's actual intent. "
-                        "For order status, shipping, or delivery questions, "
-                        "use get_order_status and provide only order_id. "
-                        "For customer name, email, or membership questions, "
-                        "use get_customer and provide only customer_id. "
-                        "For discount calculations, use calculate_discount "
-                        "and provide only amount and percent. "
-                        "Do not include unrelated arguments. "
-                        "Extract IDs and numbers exactly from the question."
-                    )
-                },
+
+           messages=[
+    {
+        "role": "system",
+        "content": (
+            "You are an accurate tool-calling assistant. "
+            "Read the user's request carefully and identify "
+            "the operation required to fulfil it. "
+            "Consider the purpose of each available function, "
+            "not just individual words in the request. "
+            "Select the single most relevant available function. "
+            "Extract the required information from the user's "
+            "message and provide arguments using the exact "
+            "parameter names and data types specified in the schema. "
+            "For numeric parameters, return numbers rather than strings. "
+            "Do not add unnecessary arguments. "
+            "Do not invent missing values. "
+            "Return exactly one appropriate tool call."
+        )
+    },
                 {
                     "role": "user",
                     "content": question
                 }
             ],
+
             tools=tools,
             tool_choice="required",
             parallel_tool_calls=False,
-            temperature=0
+            temperature=TEMPERATURE
         )
 
         message = response.choices[0].message
@@ -304,7 +434,9 @@ def test_tool_selection(question, tools):
                     call.function.arguments or "{}"
                 )
 
-            except json.JSONDecodeError:
+                arguments = normalize_arguments(arguments)
+
+            except (json.JSONDecodeError, TypeError):
                 arguments = {
                     "error": "Invalid JSON arguments"
                 }
@@ -317,13 +449,15 @@ def test_tool_selection(question, tools):
         return selected_tools
 
     except Exception as error:
+
         print("API Error:", str(error))
+
         return None
 
 
-# ==================================================
-# 7. RUN COMPLETE EXPERIMENT
-# ==================================================
+# ==========================================================
+# 7. RUN ONE EXPERIMENT
+# ==========================================================
 
 def run_experiment(experiment_name, tools):
 
@@ -331,27 +465,21 @@ def run_experiment(experiment_name, tools):
     print(experiment_name)
     print("=" * 75)
 
-    results = []
+    all_trials = []
 
-    for index, test in enumerate(TEST_QUESTIONS, start=1):
+    for trial_number in range(1, TOTAL_TRIALS + 1):
 
-        print(f"\nTEST {index}")
-        print("-" * 50)
+        print(f"\nTRIAL {trial_number}/{TOTAL_TRIALS}")
+        print("-" * 75)
 
-        print("Question:", test["question"])
-        print("Expected Tool:", test["expected_tool"])
+        trial_results = []
 
-        selection = test_tool_selection(
-            test["question"],
-            tools
-        )
+        for test in TEST_QUESTIONS:
 
-        if selection is None:
-            print("Selected Tool: NONE")
-            correct = False
-
-        else:
-            print("Selected Tool:", selection)
+            selection = test_tool_selection(
+                test["question"],
+                tools
+            )
 
             correct = is_correct(
                 selection,
@@ -359,150 +487,260 @@ def run_experiment(experiment_name, tools):
                 test["expected_arguments"]
             )
 
-        print(
-            "Result:",
-            "CORRECT" if correct else "INCORRECT"
+            result = {
+                "question_id": test["id"],
+                "category": test["category"],
+                "question": test["question"],
+                "expected_tool": test["expected_tool"],
+                "expected_arguments": test["expected_arguments"],
+                "selected": selection,
+                "correct": correct
+            }
+
+            trial_results.append(result)
+
+            status = "CORRECT" if correct else "INCORRECT"
+
+            print(
+                f"Q{test['id']:02d} | "
+                f"{test['category']:10s} | {status}"
+            )
+
+        correct_count = sum(
+            1 for item in trial_results if item["correct"]
         )
 
-        results.append({
-            "question": test["question"],
-            "expected_tool": test["expected_tool"],
-            "expected_arguments": test["expected_arguments"],
-            "selected": selection,
-            "correct": correct
+        accuracy = (
+            correct_count / len(TEST_QUESTIONS)
+        ) * 100
+
+        print(
+            f"Trial {trial_number} Accuracy: "
+            f"{correct_count}/{len(TEST_QUESTIONS)} "
+            f"({accuracy:.2f}%)"
+        )
+
+        all_trials.append({
+            "trial": trial_number,
+            "correct": correct_count,
+            "total": len(TEST_QUESTIONS),
+            "accuracy": accuracy,
+            "results": trial_results
         })
 
-    correct_count = sum(
-        1 for result in results if result["correct"]
+    # Aggregate results across all trials.
+    total_correct = sum(
+        trial["correct"] for trial in all_trials
     )
 
-    accuracy = (correct_count / len(results)) * 100
+    total_questions = (
+        len(TEST_QUESTIONS) * TOTAL_TRIALS
+    )
+
+    overall_accuracy = (
+        total_correct / total_questions
+    ) * 100
 
     print("\nExperiment Summary")
-    print("-" * 50)
-    print("Total Questions:", len(results))
-    print("Correct Selections:", correct_count)
-    print("Incorrect Selections:", len(results) - correct_count)
-    print(f"Accuracy: {accuracy:.2f}%")
+    print("-" * 75)
 
-    return results
+    for trial in all_trials:
+        print(
+            f"Trial {trial['trial']}: "
+            f"{trial['correct']}/{trial['total']} "
+            f"({trial['accuracy']:.2f}%)"
+        )
+
+    print(
+        f"\nOverall: {total_correct}/{total_questions} "
+        f"({overall_accuracy:.2f}%)"
+    )
+
+    return {
+        "total_correct": total_correct,
+        "total_questions": total_questions,
+        "accuracy": overall_accuracy,
+        "trials": all_trials
+    }
 
 
-# ==================================================
-# 8. MAIN COMPARISON
-# ==================================================
+# ==========================================================
+# 8. CATEGORY-WISE ANALYSIS
+# ==========================================================
+
+def category_analysis(experiment_results):
+
+    categories = ["order", "customer", "discount"]
+
+    analysis = {}
+
+    for category in categories:
+
+        correct = 0
+        total = 0
+
+        for trial in experiment_results["trials"]:
+
+            for result in trial["results"]:
+
+                if result["category"] == category:
+
+                    total += 1
+
+                    if result["correct"]:
+                        correct += 1
+
+        accuracy = (
+            (correct / total) * 100
+            if total else 0
+        )
+
+        analysis[category] = {
+            "correct": correct,
+            "total": total,
+            "accuracy": accuracy
+        }
+
+    return analysis
+
+
+# ==========================================================
+# 9. MAIN COMPARISON
+# ==========================================================
 
 def main():
 
-    print("\nBONUS: VAGUE VS CLEAR TOOL DESCRIPTIONS")
+    print("\n" + "=" * 75)
+    print("CONTROLLED TOOL DESCRIPTION EXPERIMENT")
+    print("=" * 75)
 
     print("Model:", MODEL_NAME)
-    print("Total Questions:", len(TEST_QUESTIONS))
+    print("Questions:", len(TEST_QUESTIONS))
+    print("Trials:", TOTAL_TRIALS)
+    print("Temperature:", TEMPERATURE)
+    print(
+        "Total calls:",
+        len(TEST_QUESTIONS) * TOTAL_TRIALS * 2
+    )
 
-    # Run vague descriptions
+    # Build both tool conditions.
+    vague_tools = create_tools(False)
+    clear_tools = create_tools(True)
+
+    # Experiment 1.
     vague_results = run_experiment(
-        "EXPERIMENT 1: VAGUE TOOL DESCRIPTIONS",
-        VAGUE_TOOLS
+        "EXPERIMENT 1: VAGUE DESCRIPTIONS",
+        vague_tools
     )
 
-    # Run clear descriptions
+    # Experiment 2.
     clear_results = run_experiment(
-        "EXPERIMENT 2: CLEAR TOOL DESCRIPTIONS",
-        CLEAR_TOOLS
+        "EXPERIMENT 2: CLEAR DESCRIPTIONS",
+        clear_tools
     )
 
-    # Calculate accuracy
-    vague_correct = sum(
-        1 for result in vague_results if result["correct"]
-    )
+    # Category-wise analysis.
+    vague_categories = category_analysis(vague_results)
+    clear_categories = category_analysis(clear_results)
 
-    clear_correct = sum(
-        1 for result in clear_results if result["correct"]
-    )
-
-    total = len(TEST_QUESTIONS)
-
-    vague_accuracy = (vague_correct / total) * 100
-    clear_accuracy = (clear_correct / total) * 100
-
-    # Final comparison
+    # Final comparison.
     print("\n" + "=" * 75)
-    print("FINAL EXPERIMENT COMPARISON")
+    print("FINAL COMPARISON")
     print("=" * 75)
 
     print(
-        f"Vague Descriptions: {vague_correct}/{total} "
-        f"({vague_accuracy:.2f}%)"
+        f"Vague Descriptions: "
+        f"{vague_results['accuracy']:.2f}%"
     )
 
     print(
-        f"Clear Descriptions: {clear_correct}/{total} "
-        f"({clear_accuracy:.2f}%)"
+        f"Clear Descriptions: "
+        f"{clear_results['accuracy']:.2f}%"
     )
 
-    print("\nQuestion-wise Comparison")
+    improvement = (
+        clear_results["accuracy"]
+        - vague_results["accuracy"]
+    )
+
+    print(
+        f"Accuracy Difference: {improvement:+.2f} "
+        "percentage points"
+    )
+
+    print("\nCategory-wise Comparison")
     print("-" * 75)
 
-    for index, (vague, clear) in enumerate(
-        zip(vague_results, clear_results),
-        start=1
-    ):
+    for category in ["order", "customer", "discount"]:
 
-        vague_status = (
-            "CORRECT" if vague["correct"] else "INCORRECT"
-        )
+        vague = vague_categories[category]
+        clear = clear_categories[category]
 
-        clear_status = (
-            "CORRECT" if clear["correct"] else "INCORRECT"
+        print(f"\nCategory: {category.upper()}")
+
+        print(
+            f"Vague: {vague['correct']}/{vague['total']} "
+            f"({vague['accuracy']:.2f}%)"
         )
 
         print(
-            f"Question {index}: "
-            f"Vague = {vague_status} | "
-            f"Clear = {clear_status}"
+            f"Clear: {clear['correct']}/{clear['total']} "
+            f"({clear['accuracy']:.2f}%)"
         )
 
-    # Observation
     print("\nObservation")
     print("-" * 75)
 
-    if vague_accuracy < clear_accuracy:
+    if improvement > 0:
 
         print(
-            "Clear tool descriptions improved tool-selection "
-            "accuracy in this experiment."
+            "Clear descriptions achieved higher accuracy "
+            "than vague descriptions in this experiment."
         )
 
-    elif vague_accuracy == clear_accuracy:
+    elif improvement < 0:
 
         print(
-            "Both experiments achieved the same accuracy. "
-            "The model's selections were not measurably improved "
-            "by clearer descriptions in this run."
+            "Vague descriptions achieved higher accuracy "
+            "in this experiment. Further investigation is needed."
         )
 
     else:
 
         print(
-            "Vague descriptions achieved higher accuracy in this "
-            "run. Further testing is needed before drawing a "
-            "conclusion."
+            "Both conditions achieved equal accuracy "
+            "in this experiment."
         )
 
-    # Save results
+    # Save results.
     output = {
         "model": MODEL_NAME,
-        "total_questions": total,
-        "vague_accuracy": vague_accuracy,
-        "clear_accuracy": clear_accuracy,
-        "vague_results": vague_results,
-        "clear_results": clear_results
+        "temperature": TEMPERATURE,
+        "total_questions_per_trial": len(TEST_QUESTIONS),
+        "total_trials": TOTAL_TRIALS,
+        "total_calls_per_condition": (
+            len(TEST_QUESTIONS) * TOTAL_TRIALS
+        ),
+        "experiment_design": {
+            "neutral_tool_names": True,
+            "neutral_argument_names": True,
+            "same_system_prompt": True,
+            "same_parameter_schemas": True,
+            "only_function_descriptions_changed": True,
+            "tool_choice": "required",
+            "parallel_tool_calls": False
+        },
+        "vague": vague_results,
+        "clear": clear_results,
+        "vague_categories": vague_categories,
+        "clear_categories": clear_categories,
+        "accuracy_difference_percentage_points": improvement
     }
 
     os.makedirs("outputs", exist_ok=True)
 
     with open(
-        "outputs/bonus_comparison.json",
+        OUTPUT_FILE,
         "w",
         encoding="utf-8"
     ) as file:
@@ -514,13 +752,13 @@ def main():
             ensure_ascii=False
         )
 
-    print("\nResults saved to:")
-    print("outputs/bonus_comparison.json")
+    print("\nResults saved successfully:")
+    print(OUTPUT_FILE)
 
 
-# ==================================================
-# 9. ENTRY POINT
-# ==================================================
+# ==========================================================
+# 10. ENTRY POINT
+# ==========================================================
 
 if __name__ == "__main__":
     main()
