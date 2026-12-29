@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 from config.tool_schemas import TOOLS
 from services.tool_executor import execute_tool
 
-from unittest.mock import MagicMock, patch
 
 # Load environment variables.
 load_dotenv()

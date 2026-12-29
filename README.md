@@ -467,7 +467,7 @@ tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
 tests/test_tool_loop.py::test_invalid_json_tool_arguments PASSED
 tests/test_tool_loop.py::test_unexpected_tool_execution_error PASSED
 
-============================= 10 passed in 3.68s ===============================
+============================= 10 passed in 2.51s ===============================
 ```
 
 ### Unit Test Summary
@@ -643,6 +643,7 @@ Each conversation includes:
 - Assistant tool-call message, when applicable.
 - Tool execution result.
 - Final assistant response.
+- Execution status.
 
 This demonstrates how the conversation message list is maintained throughout the tool loop.
 

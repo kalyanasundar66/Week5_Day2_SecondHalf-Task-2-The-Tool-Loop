@@ -1,4 +1,6 @@
+
 import json
+import os
 
 from tool_loop import (
     run_tool_loop,
@@ -25,6 +27,11 @@ def main():
 
     all_conversations = []
 
+    successful = 0
+    failed = 0
+
+    os.makedirs("outputs", exist_ok=True)
+
     for index, question in enumerate(QUESTIONS, start=1):
 
         print("\n" + "#" * 80)
@@ -40,8 +47,11 @@ def main():
 
             all_conversations.append({
                 "question": question,
-                "messages": messages
+                "messages": messages,
+                "status": "SUCCESS"
             })
+
+            successful += 1
 
         except Exception as error:
 
@@ -49,10 +59,13 @@ def main():
 
             all_conversations.append({
                 "question": question,
-                "error": str(error)
+                "error": str(error),
+                "status": "FAILED"
             })
 
-    # Save all five conversations.
+            failed += 1
+
+    # Save all conversation results.
     with open(
         "outputs/conversations.json",
         "w",
@@ -66,9 +79,21 @@ def main():
             ensure_ascii=False
         )
 
+    # Display final execution summary.
     print("\n" + "=" * 80)
-    print("ALL FIVE TEST QUESTIONS COMPLETED")
-    print("Conversation saved to outputs/conversations.json")
+    print("FINAL EXECUTION SUMMARY")
+    print("=" * 80)
+
+    print(f"Total Questions: {len(QUESTIONS)}")
+    print(f"Successful Questions: {successful}")
+    print(f"Failed Questions: {failed}")
+
+    if failed == 0:
+        print("\nOverall Result: ALL FIVE QUESTIONS PASSED")
+    else:
+        print("\nOverall Result: SOME QUESTIONS FAILED")
+
+    print("\nConversation saved to outputs/conversations.json")
     print("=" * 80)
 
 
