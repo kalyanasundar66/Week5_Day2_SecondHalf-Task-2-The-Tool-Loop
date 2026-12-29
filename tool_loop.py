@@ -54,6 +54,37 @@ Instructions:
 """
 
 
+def get_response_message(response):
+    """
+    Safely extract the assistant message from an API response.
+
+    Raises:
+        ValueError: If the response has no usable choices.
+    """
+
+    if not response or not response.choices:
+        raise ValueError("The LLM returned an empty response.")
+
+    return response.choices[0].message
+
+
+def get_valid_answer(content):
+    """
+    Validate assistant response content.
+
+    Returns:
+        Non-empty response text.
+
+    Raises:
+        ValueError: If the assistant response is empty.
+    """
+
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("The LLM returned an empty assistant response.")
+
+    return content.strip()
+
+
 def run_tool_loop(question: str, print_messages: bool = True) -> list:
     """
     Reusable LLM tool-calling loop.
@@ -65,6 +96,9 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
     Returns the complete conversation message list.
     """
 
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("Question must be a non-empty string.")
+
     messages = [
         {
             "role": "system",
@@ -72,7 +106,7 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
         },
         {
             "role": "user",
-            "content": question
+            "content": question.strip()
         }
     ]
 
@@ -89,9 +123,8 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
             tool_choice="auto"
         )
 
-        assistant_message = response.choices[0].message
+        assistant_message = get_response_message(response)
 
-        # Convert the assistant response into a message.
         assistant_entry = {
             "role": "assistant",
             "content": assistant_message.content
@@ -108,9 +141,21 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
         # Stop when the model returns normal text.
         if not assistant_message.tool_calls:
 
+            try:
+                final_answer = get_valid_answer(
+                    assistant_message.content
+                )
+            except ValueError as error:
+                if print_messages:
+                    print(f"\nAssistant response error: {error}")
+                raise
+
+            # Store cleaned final answer.
+            messages[-1]["content"] = final_answer
+
             if print_messages:
                 print("\nAssistant Final Answer:")
-                print(assistant_message.content)
+                print(final_answer)
 
             break
 
@@ -154,7 +199,7 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
             if print_messages:
                 print(f"Tool Result: {result}")
 
-        # If the maximum tool rounds are reached,
+        # If maximum tool rounds are reached,
         # make one final LLM call without tools.
         if round_number == MAX_TOOL_ROUNDS:
 
@@ -170,7 +215,11 @@ def run_tool_loop(question: str, print_messages: bool = True) -> list:
                 tool_choice="none"
             )
 
-            final_answer = final_response.choices[0].message.content
+            final_message = get_response_message(final_response)
+
+            final_answer = get_valid_answer(
+                final_message.content
+            )
 
             messages.append({
                 "role": "assistant",

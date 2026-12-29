@@ -1,3 +1,4 @@
+
 # Week 5 – Day 2 – Second Half
 # Task 2: The Tool Loop
 
@@ -27,7 +28,9 @@ When the maximum tool execution rounds are reached, the application makes one fi
 - Include one question that does not require a tool.
 - Print the complete conversation message list.
 - Demonstrate vague versus clear tool descriptions.
-- Test maximum-round handling and error handling using Pytest.
+- Handle invalid tool arguments and unexpected execution errors.
+- Validate user inputs.
+- Test maximum-round handling using Pytest.
 
 ## Technologies Used
 
@@ -157,10 +160,29 @@ calculate_discount(5000, 20)
 }
 ```
 
-**Input Validation:**
+## Input Validation
+
+The tool functions include input validation to prevent invalid data from being processed.
+
+### Order and Customer Validation
+
+- Empty order IDs are rejected.
+- Empty customer IDs are rejected.
+- Non-string order IDs are rejected.
+- Non-string customer IDs are rejected.
+- IDs are stripped of surrounding whitespace.
+- IDs are converted to uppercase before lookup.
+- Unknown IDs return appropriate not-found responses.
+
+### Discount Validation
 
 - Negative purchase amounts are rejected.
-- Discount percentages below 0 or above 100 are rejected.
+- Discount percentages below 0 are rejected.
+- Discount percentages above 100 are rejected.
+- String values are rejected for numeric inputs.
+- Boolean values are rejected as numeric inputs.
+- NaN values are rejected.
+- Positive and negative infinity values are rejected.
 
 ## Tool Loop Implementation
 
@@ -169,33 +191,37 @@ The reusable tool loop is implemented in `tool_loop.py`.
 ### Execution Process
 
 1. Receive a user question.
-2. Add the user question to the conversation message list.
-3. Send the messages and available tool schemas to the LLM.
-4. Check whether the assistant requested any tool calls.
-5. Identify the requested tool and its arguments.
-6. Execute the corresponding Python function.
-7. Append the tool execution result to the message list.
-8. Call the LLM again with the updated conversation.
-9. Continue until the LLM returns normal text.
-10. Stop further tool execution after a maximum of 5 rounds.
-11. If the maximum rounds are reached, make one final LLM call with `tool_choice="none"`.
-12. Append the final LLM response to the conversation history.
+2. Validate the user question.
+3. Add the user question to the conversation message list.
+4. Send the messages and available tool schemas to the LLM.
+5. Check whether the assistant requested any tool calls.
+6. Identify the requested tool and its arguments.
+7. Execute the corresponding Python function.
+8. Append the tool execution result to the message list.
+9. Call the LLM again with the updated conversation.
+10. Continue until the LLM returns normal text.
+11. Stop further tool execution after a maximum of 5 rounds.
+12. If the maximum rounds are reached, make one final LLM call with `tool_choice="none"`.
+13. Validate the final assistant response.
+14. Append the final LLM response to the conversation history.
 
 ### Workflow Diagram
 
 ```mermaid
 flowchart TD
-    A[User Question] --> B[Call LLM]
-    B --> C{Tool Calls?}
-    C -->|No| D[Return Final Text]
-    C -->|Yes| E[Execute Tool Functions]
-    E --> F[Append Tool Results]
-    F --> G{Maximum 5 Rounds?}
-    G -->|No| B
-    G -->|Yes| H[Final LLM Call]
-    H --> I[Disable Tool Calling]
-    I --> J[Generate Final Response]
-    J --> K[Return Conversation]
+    A[User Question] --> B[Validate Question]
+    B --> C[Call LLM]
+    C --> D{Tool Calls?}
+    D -->|No| E[Validate Final Text]
+    E --> F[Return Final Answer]
+    D -->|Yes| G[Execute Tool Functions]
+    G --> H[Append Tool Results]
+    H --> I{Maximum 5 Rounds?}
+    I -->|No| C
+    I -->|Yes| J[Final LLM Call]
+    J --> K[Disable Tool Calling]
+    K --> L[Validate Final Response]
+    L --> M[Return Conversation]
 ```
 
 ### Important Implementation Details
@@ -203,9 +229,15 @@ flowchart TD
 - Uses OpenAI-compatible function calling.
 - Uses `tool_choice="auto"` to allow the LLM to decide when tools are required.
 - Supports multiple tool calls in a single round.
-- Uses `tool_call_id` to associate tool results with the corresponding requests.
+- Uses `tool_call_id` to associate tool results with corresponding requests.
 - Handles invalid JSON tool arguments.
 - Handles unexpected tool execution errors.
+- Validates tool names and argument types.
+- Validates order IDs and customer IDs.
+- Validates discount calculation inputs.
+- Handles invalid numeric values, NaN, and infinity.
+- Checks for empty LLM responses.
+- Checks whether the API response contains usable choices.
 - Returns the complete conversation message list.
 - Prevents a sixth tool execution round.
 - Makes one final LLM call after reaching the maximum tool execution rounds.
@@ -422,9 +454,7 @@ Final Price: $80
 
 The model returned a normal text response without requesting any tool.
 
-## Test Results
-
-### Main Application
+## Main Application Results
 
 ```text
 Total Questions: 5
@@ -439,7 +469,7 @@ Conversation Message Lists: Printed
 Conversation JSON: Saved
 ```
 
-### Unit Testing
+## Unit Testing
 
 Unit tests were implemented using Pytest.
 
@@ -449,12 +479,15 @@ Run the tests:
 pytest -v
 ```
 
-**Latest Actual Execution Result:**
+### Latest Actual Execution Result
 
 ```text
 ============================= test session starts =============================
 
-collected 10 items
+platform win32 -- Python 3.14.10
+pytest-9.2.0
+
+collected 23 items
 
 tests/test_tool_loop.py::test_get_order_status PASSED
 tests/test_tool_loop.py::test_get_customer PASSED
@@ -466,8 +499,21 @@ tests/test_tool_loop.py::test_unknown_tool PASSED
 tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
 tests/test_tool_loop.py::test_invalid_json_tool_arguments PASSED
 tests/test_tool_loop.py::test_unexpected_tool_execution_error PASSED
+tests/test_tool_loop.py::test_tool_loop_stops_after_five_tool_rounds PASSED
+tests/test_tool_loop.py::test_empty_order_id PASSED
+tests/test_tool_loop.py::test_empty_customer_id PASSED
+tests/test_tool_loop.py::test_invalid_order_id_type PASSED
+tests/test_tool_loop.py::test_invalid_customer_id_type PASSED
+tests/test_tool_loop.py::test_invalid_amount_type PASSED
+tests/test_tool_loop.py::test_invalid_percent_type PASSED
+tests/test_tool_loop.py::test_boolean_amount_rejected PASSED
+tests/test_tool_loop.py::test_nan_amount_rejected PASSED
+tests/test_tool_loop.py::test_infinite_amount_rejected PASSED
+tests/test_tool_loop.py::test_nan_percent_rejected PASSED
+tests/test_tool_loop.py::test_infinite_percent_rejected PASSED
+tests/test_tool_loop.py::test_non_dictionary_tool_arguments PASSED
 
-============================= 10 passed in 2.51s ===============================
+============================= 23 passed in 2.34s ==============================
 ```
 
 ### Unit Test Summary
@@ -484,36 +530,48 @@ tests/test_tool_loop.py::test_unexpected_tool_execution_error PASSED
 | Maximum tool rounds final response | PASS |
 | Invalid JSON tool arguments | PASS |
 | Unexpected tool execution error | PASS |
+| Maximum five-round enforcement | PASS |
+| Empty order ID validation | PASS |
+| Empty customer ID validation | PASS |
+| Invalid order ID type | PASS |
+| Invalid customer ID type | PASS |
+| Invalid amount type | PASS |
+| Invalid percentage type | PASS |
+| Boolean amount rejection | PASS |
+| NaN amount rejection | PASS |
+| Infinite amount rejection | PASS |
+| NaN percentage rejection | PASS |
+| Infinite percentage rejection | PASS |
+| Non-dictionary tool arguments | PASS |
 
-**Final Result: 10/10 tests passed.**
+**Final Result: 23/23 tests passed.**
 
-### Maximum Tool Rounds Test
+## Maximum Tool Rounds Test
 
-An additional automated test was implemented to verify the maximum tool execution round behavior.
+An additional automated test verifies that the application does not exceed the configured maximum of five tool execution rounds.
 
 The test verifies:
 
-1. The tool is executed successfully.
-2. The configured maximum tool execution round is reached.
-3. One additional LLM call is made to generate the final response.
-4. The final LLM call uses `tool_choice="none"`.
-5. The final assistant response is appended to the conversation message list.
+1. Five consecutive tool-call rounds are simulated.
+2. The tool executes exactly five times.
+3. No sixth tool execution occurs.
+4. One additional LLM call generates the final response.
+5. The final LLM call uses `tool_choice="none"`.
+6. The final assistant response is appended to the conversation.
 
 The test uses mocked LLM responses and does not require repeated real API calls.
 
 **Test Name:**
 
 ```python
-test_max_tool_rounds_generates_final_response
+test_tool_loop_stops_after_five_tool_rounds
 ```
 
 **Result: PASS**
 
-### Error Handling Tests
+## Error Handling Tests
 
-Two additional tests were implemented.
-
-**1. Invalid JSON Tool Arguments**
+### 1. Invalid JSON Tool Arguments
 
 Test name:
 
@@ -525,7 +583,7 @@ Verifies that malformed JSON tool arguments are caught and an error result is ap
 
 **Result: PASS**
 
-**2. Unexpected Tool Execution Error**
+### 2. Unexpected Tool Execution Error
 
 Test name:
 
@@ -536,6 +594,33 @@ test_unexpected_tool_execution_error
 Verifies that an unexpected tool execution exception is caught and converted into an error result without immediately terminating the tool loop.
 
 **Result: PASS**
+
+## Input Validation Tests
+
+Additional tests verify that invalid inputs are rejected safely.
+
+### Order and Customer IDs
+
+- Empty order ID.
+- Empty customer ID.
+- Invalid order ID type.
+- Invalid customer ID type.
+
+### Discount Calculation
+
+- Invalid amount type.
+- Invalid percentage type.
+- Boolean amount.
+- NaN amount.
+- Infinite amount.
+- NaN percentage.
+- Infinite percentage.
+
+### Tool Executor
+
+- Non-dictionary tool arguments.
+
+All these validation tests passed successfully.
 
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
 
@@ -622,7 +707,7 @@ Clear Result: CORRECT
 
 The model selected the correct tool in both experiments.
 
-The vague descriptions did not cause an incorrect selection in this particular run. However, the clear descriptions explicitly communicate the purpose of each tool, its required inputs, and its expected output.
+The vague descriptions did not cause an incorrect selection in this particular run. However, clear descriptions explicitly communicate the purpose of each tool, its required inputs, and its expected output.
 
 This experiment demonstrates the importance of descriptive tool schemas while acknowledging that vague descriptions do not necessarily cause incorrect tool selection in every model execution.
 
@@ -665,6 +750,10 @@ This demonstrates how the conversation message list is maintained throughout the
 14. Disabling additional tool calls after reaching the maximum execution limit.
 15. Generating a final LLM response using existing tool results.
 16. Mocking LLM responses to test tool-loop behavior.
+17. Input validation and error handling.
+18. Handling empty LLM responses.
+19. Testing non-dictionary tool arguments.
+20. Verifying execution limits with automated tests.
 
 ## Conclusion
 
@@ -676,9 +765,11 @@ The application successfully completed all five demonstration questions, includi
 
 The maximum tool execution round handling was improved to allow one final LLM call after reaching the configured limit. Tool calling is disabled during this final call, allowing the model to generate a response from the available tool results.
 
-Additional automated tests were implemented to verify invalid JSON arguments and unexpected tool execution errors.
+Additional validation and automated tests were implemented for invalid inputs, malformed JSON arguments, unexpected tool execution errors, and maximum tool-round enforcement.
 
-All ten unit tests passed.
+The tool loop also validates assistant responses to prevent empty final responses from being accepted.
+
+All 23 unit tests passed successfully.
 
 The bonus experiment compared vague and clear tool descriptions. The model selected the correct tool in both experiments, demonstrating that the result depends on the model's interpretation of the available tool definitions.
 
@@ -686,4 +777,4 @@ The complete conversation histories were saved in JSON format for submission and
 
 **Project Status: Core Task Completed Successfully.**
 
-**Unit Tests: 10/10 Passed.**
+**Unit Tests: 23/23 Passed.**

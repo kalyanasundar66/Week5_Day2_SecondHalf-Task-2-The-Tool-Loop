@@ -235,3 +235,157 @@ def test_unexpected_tool_execution_error():
         "Unexpected tool execution error"
         in tool_messages[0]["content"]
     )
+
+
+def test_tool_loop_stops_after_five_tool_rounds():
+
+    tool_responses = []
+
+    # Simulate five consecutive assistant tool-call responses.
+    for round_number in range(1, 6):
+
+        tool_call = MagicMock()
+        tool_call.id = f"call_test_{round_number}"
+        tool_call.function.name = "get_order_status"
+        tool_call.function.arguments = '{"order_id": "ORD001"}'
+
+        assistant_message = MagicMock()
+        assistant_message.content = None
+        assistant_message.tool_calls = [tool_call]
+        assistant_message.model_dump.return_value = {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": f"call_test_{round_number}",
+                    "type": "function",
+                    "function": {
+                        "name": "get_order_status",
+                        "arguments": '{"order_id": "ORD001"}'
+                    }
+                }
+            ]
+        }
+
+        response = MagicMock()
+        response.choices[0].message = assistant_message
+
+        tool_responses.append(response)
+
+    # Simulate the final response after five tool rounds.
+    final_message = MagicMock()
+    final_message.content = (
+        "The order ORD001 is shipped."
+    )
+    final_message.tool_calls = None
+
+    final_response = MagicMock()
+    final_response.choices[0].message = final_message
+
+    tool_responses.append(final_response)
+
+    with patch.object(
+        tool_loop,
+        "MAX_TOOL_ROUNDS",
+        5
+    ), patch.object(
+        tool_loop.client.chat.completions,
+        "create",
+        side_effect=tool_responses
+    ) as mock_create, patch.object(
+        tool_loop,
+        "execute_tool",
+        return_value='{"order_id":"ORD001","status":"Shipped"}'
+    ) as mock_execute:
+
+        messages = tool_loop.run_tool_loop(
+            "Check order ORD001.",
+            print_messages=False
+        )
+
+    # Five tool rounds plus one final LLM call.
+    assert mock_create.call_count == 6
+
+    # Exactly five tool executions.
+    assert mock_execute.call_count == 5
+
+    # Final call must disable tool calling.
+    assert (
+        mock_create.call_args_list[5].kwargs["tool_choice"]
+        == "none"
+    )
+
+    # Final assistant answer must be available.
+    assert messages[-1]["content"] == (
+        "The order ORD001 is shipped."
+    )
+    
+
+# Additional input validation tests
+
+def test_empty_order_id():
+    with pytest.raises(ValueError):
+        get_order_status("")
+
+
+def test_empty_customer_id():
+    with pytest.raises(ValueError):
+        get_customer("")
+
+
+def test_invalid_order_id_type():
+    with pytest.raises(ValueError):
+        get_order_status(123)
+
+
+def test_invalid_customer_id_type():
+    with pytest.raises(ValueError):
+        get_customer(123)
+
+
+def test_invalid_amount_type():
+    with pytest.raises(ValueError):
+        calculate_discount("5000", 20)
+
+
+def test_invalid_percent_type():
+    with pytest.raises(ValueError):
+        calculate_discount(5000, "20")
+
+
+def test_boolean_amount_rejected():
+    with pytest.raises(ValueError):
+        calculate_discount(True, 20)
+
+
+def test_nan_amount_rejected():
+    with pytest.raises(ValueError):
+        calculate_discount(float("nan"), 20)
+
+
+def test_infinite_amount_rejected():
+    with pytest.raises(ValueError):
+        calculate_discount(float("inf"), 20)
+
+
+def test_nan_percent_rejected():
+    with pytest.raises(ValueError):
+        calculate_discount(5000, float("nan"))
+
+
+def test_infinite_percent_rejected():
+    with pytest.raises(ValueError):
+        calculate_discount(5000, float("inf"))
+
+
+def test_non_dictionary_tool_arguments():
+    result = execute_tool(
+        "get_order_status",
+        ["ORD001"]
+    )
+
+    data = json.loads(result)
+
+    assert "error" in data
+    assert "dictionary" in data["error"].lower()
+
