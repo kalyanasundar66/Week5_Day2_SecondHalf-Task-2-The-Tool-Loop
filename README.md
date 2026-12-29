@@ -89,6 +89,7 @@ The Tool Loop/
 
 - When the user asks about order status.
 - When the user asks about shipping progress.
+- When the user asks about delivery status.
 - When the user asks about estimated delivery.
 
 **Input:**
@@ -339,7 +340,7 @@ outputs/conversations.json
 
 ## Test Questions and Results
 
-The application was tested with five questions.
+The main application was tested with five questions.
 
 | Test | User Question | Expected Tool | Result |
 |---|---|---|---|
@@ -480,46 +481,12 @@ Run the tests:
 python -m pytest -v
 ```
 
-### Latest Actual Execution Result
+### Latest Recorded Execution Result
 
 **Environment:** Windows, Python 3.14.10, Pytest 9.2.0
 
 ```text
-================================================== test session starts ==================================================
-platform win32 -- Python 3.14.10
-pytest-9.2.0
-
-collected 27 items
-
-tests/test_tool_loop.py::test_get_order_status PASSED
-tests/test_tool_loop.py::test_get_customer PASSED
-tests/test_tool_loop.py::test_calculate_discount PASSED
-tests/test_tool_loop.py::test_invalid_discount PASSED
-tests/test_tool_loop.py::test_unknown_order PASSED
-tests/test_tool_loop.py::test_execute_tool PASSED
-tests/test_tool_loop.py::test_unknown_tool PASSED
-tests/test_tool_loop.py::test_max_tool_rounds_generates_final_response PASSED
-tests/test_tool_loop.py::test_invalid_json_tool_arguments PASSED
-tests/test_tool_loop.py::test_unexpected_tool_execution_error PASSED
-tests/test_tool_loop.py::test_tool_loop_stops_after_five_tool_rounds PASSED
-tests/test_tool_loop.py::test_empty_order_id PASSED
-tests/test_tool_loop.py::test_empty_customer_id PASSED
-tests/test_tool_loop.py::test_invalid_order_id_type PASSED
-tests/test_tool_loop.py::test_invalid_customer_id_type PASSED
-tests/test_tool_loop.py::test_invalid_amount_type PASSED
-tests/test_tool_loop.py::test_invalid_percent_type PASSED
-tests/test_tool_loop.py::test_boolean_amount_rejected PASSED
-tests/test_tool_loop.py::test_nan_amount_rejected PASSED
-tests/test_tool_loop.py::test_infinite_amount_rejected PASSED
-tests/test_tool_loop.py::test_nan_percent_rejected PASSED
-tests/test_tool_loop.py::test_infinite_percent_rejected PASSED
-tests/test_tool_loop.py::test_non_dictionary_tool_arguments PASSED
-tests/test_tool_loop.py::test_empty_llm_response PASSED
-tests/test_tool_loop.py::test_empty_assistant_content PASSED
-tests/test_tool_loop.py::test_whitespace_assistant_content PASSED
-tests/test_tool_loop.py::test_empty_user_question PASSED
-
-================================================== 27 passed in 2.51s ==================================================
+27 passed in 2.51s
 ```
 
 ### Unit Test Summary
@@ -554,7 +521,7 @@ tests/test_tool_loop.py::test_empty_user_question PASSED
 | Whitespace assistant content validation | PASS |
 | Empty user question validation | PASS |
 
-**Final Result: 27/27 tests passed in 2.51 seconds.**
+**Recorded Result: 27/27 tests passed in 2.51 seconds.**
 
 ## Maximum Tool Rounds Test
 
@@ -637,7 +604,7 @@ Additional tests verify that invalid inputs are rejected safely.
 - Whitespace-only assistant content.
 - Empty user question.
 
-All these validation tests passed successfully.
+All these validation tests passed in the recorded test run.
 
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
 
@@ -653,20 +620,26 @@ The experiment uses two different tool-description configurations and evaluates 
 |---|---|
 | Model | Qwen2.5:1.5b |
 | Runtime | Ollama |
-| Vague descriptions | "Gets information." |
+| Vague descriptions | Generic descriptions such as "Gets information." |
 | Clear descriptions | Specific purpose, required inputs, returned information, and usage restrictions |
 | Test questions | 5 |
 | Total tool-selection attempts | 10 |
 
 ### Experiment 1: Vague Tool Descriptions
 
-Both tools use the following description:
+The three tools use generic descriptions:
 
 ```python
 "description": "Gets information."
 ```
 
-This description does not explain:
+For the discount tool:
+
+```python
+"description": "Calculates something."
+```
+
+These descriptions do not explain:
 
 - When the tool should be used.
 - What input it requires.
@@ -679,17 +652,19 @@ The `get_order_status` tool explains that it should be used for order shipping, 
 
 The `get_customer` tool explains that it should be used for customer name, email address, and membership information.
 
-The descriptions also specify required inputs, expected outputs, and situations where each tool should not be used.
+The `calculate_discount` tool explains that it should be used for percentage discounts, savings, and final payable price.
+
+The clear descriptions also specify required inputs, expected outputs, and situations where each tool should not be used.
 
 ### Five Test Questions
 
 | Test | Question | Expected Tool |
 |---|---|---|
-| 1 | Check ORD001 shipping status and delivery date. | get_order_status |
-| 2 | Retrieve name, email, and membership for CUST001. | get_customer |
-| 3 | Check whether ORD002 is processing or shipped. | get_order_status |
-| 4 | Retrieve the account profile for CUST003. | get_customer |
-| 5 | Find the delivery status of ORD003. | get_order_status |
+| 1 | I have order ORD001 and customer CUST001. I want the customer's name, email, and membership level. | get_customer |
+| 2 | Check the shipping status of order ORD002. Has this order been shipped? | get_order_status |
+| 3 | I am checking order ORD003. I need to know the delivery status, not the customer's profile. | get_order_status |
+| 4 | Customer CUST003 needs their account information. Provide their name and membership level. | get_customer |
+| 5 | Calculate a 20 percent discount on 5000. | calculate_discount |
 
 ### Actual Latest Execution Results
 
@@ -724,15 +699,15 @@ Accuracy: 100.00%
 
 | Question | Vague | Clear |
 |---|---|---|
-| 1 | CORRECT | CORRECT |
-| 2 | CORRECT | CORRECT |
-| 3 | CORRECT | CORRECT |
-| 4 | CORRECT | CORRECT |
-| 5 | CORRECT | CORRECT |
+| 1 – Customer details | CORRECT | CORRECT |
+| 2 – Order shipping | CORRECT | CORRECT |
+| 3 – Delivery status | CORRECT | CORRECT |
+| 4 – Customer account | CORRECT | CORRECT |
+| 5 – Discount calculation | CORRECT | CORRECT |
 
 ### Observation
 
-Qwen2.5:1.5b selected the correct tool in all five test cases with both vague and clear descriptions.
+Qwen2.5:1.5b selected the correct tool and arguments in all five test cases with both vague and clear descriptions.
 
 The vague descriptions did not cause incorrect tool selection in this experiment.
 
@@ -740,7 +715,7 @@ The model was able to identify the appropriate tools using the function names, p
 
 Although clear descriptions did not improve measured accuracy in this particular experiment, they provide better documentation and explain the purpose, required inputs, expected outputs, and usage restrictions of each tool.
 
-**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports the actual results rather than assuming a failure.
+**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports actual results rather than assuming a failure.
 
 ### Bonus Experiment Conclusion
 
@@ -789,7 +764,9 @@ This file contains:
 - Total number of questions.
 - Vague-description accuracy.
 - Clear-description accuracy.
+- Expected tools.
 - Selected tools.
+- Expected arguments.
 - Selected arguments.
 - Correctness of each selection.
 
@@ -837,7 +814,7 @@ The complete conversation histories and bonus comparison results were saved in J
 - **Core Task:** Completed Successfully
 - **Main Application:** 5/5 Questions Passed
 - **Unit Tests:** 27/27 Passed
-- **Test Execution Time:** 2.51 seconds
+- **Recorded Test Execution Time:** 2.51 seconds
 - **Bonus Experiment:** 10 Tool-Selection Attempts Completed
 - **Vague Description Accuracy:** 100%
 - **Clear Description Accuracy:** 100%

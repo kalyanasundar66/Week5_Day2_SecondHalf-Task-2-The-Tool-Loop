@@ -30,18 +30,9 @@ MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:1.5b")
 TEST_QUESTIONS = [
     {
         "question": (
-            "Can you check ORD001 and tell me its current "
-            "shipping status and estimated delivery date?"
-        ),
-        "expected_tool": "get_order_status",
-        "expected_arguments": {
-            "order_id": "ORD001"
-        }
-    },
-    {
-        "question": (
-            "I need the name, email address, and membership "
-            "level of customer CUST001."
+            "I have order ORD001 and customer CUST001. "
+            "I want to know the customer's name, email, "
+            "and membership level. Please look this up."
         ),
         "expected_tool": "get_customer",
         "expected_arguments": {
@@ -49,18 +40,29 @@ TEST_QUESTIONS = [
         }
     },
     {
+    "question": (
+        "Check the shipping status of order ORD002. "
+        "Has this order been shipped?"
+    ),
+    "expected_tool": "get_order_status",
+    "expected_arguments": {
+        "order_id": "ORD002"
+    }
+},
+    {
         "question": (
-            "Find out whether order ORD002 is still processing "
-            "or has been shipped."
+            "I am checking order ORD003. I need to know "
+            "the delivery status, not the customer's profile."
         ),
         "expected_tool": "get_order_status",
         "expected_arguments": {
-            "order_id": "ORD002"
+            "order_id": "ORD003"
         }
     },
     {
         "question": (
-            "Please retrieve the account profile for customer CUST003."
+            "Customer CUST003 needs their account information. "
+            "Please provide their name and membership level."
         ),
         "expected_tool": "get_customer",
         "expected_arguments": {
@@ -69,11 +71,13 @@ TEST_QUESTIONS = [
     },
     {
         "question": (
-            "What is the delivery status of order ORD003?"
+            "Please calculate a 20 percent discount on 5000. "
+            "I do not need order or customer information."
         ),
-        "expected_tool": "get_order_status",
+        "expected_tool": "calculate_discount",
         "expected_arguments": {
-            "order_id": "ORD003"
+            "amount": 5000,
+            "percent": 20
         }
     }
 ]
@@ -114,6 +118,26 @@ VAGUE_TOOLS = [
                     }
                 },
                 "required": ["customer_id"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculate_discount",
+            "description": "Calculates something.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "percent": {
+                        "type": "number"
+                    }
+                },
+                "required": ["amount", "percent"],
                 "additionalProperties": False
             }
         }
@@ -175,6 +199,35 @@ CLEAR_TOOLS = [
                 "additionalProperties": False
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculate_discount",
+            "description": (
+                "Use this tool when the user asks to calculate "
+                "a percentage discount, discount amount, savings, "
+                "or final payable price. Requires the original "
+                "amount and discount percentage. Returns the "
+                "discount amount and final price. Do not use "
+                "for order tracking or customer profile questions."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number",
+                        "description": "Original amount before discount."
+                    },
+                    "percent": {
+                        "type": "number",
+                        "description": "Discount percentage, from 0 to 100."
+                    }
+                },
+                "required": ["amount", "percent"],
+                "additionalProperties": False
+            }
+        }
     }
 ]
 
@@ -212,10 +265,18 @@ def test_tool_selection(question, tools):
                 {
                     "role": "system",
                     "content": (
-                        "Select the most appropriate tool for "
-                        "the user's request. Use exactly one "
-                        "appropriate tool. Provide valid "
-                        "arguments. Do not invent IDs."
+                        "You are a tool-selection assistant. "
+                        "You MUST call exactly one appropriate tool for every request. "
+                        "Never return a normal text answer instead of a tool call. "
+                        "Choose the tool based on the user's actual intent. "
+                        "For order status, shipping, or delivery questions, "
+                        "use get_order_status and provide only order_id. "
+                        "For customer name, email, or membership questions, "
+                        "use get_customer and provide only customer_id. "
+                        "For discount calculations, use calculate_discount "
+                        "and provide only amount and percent. "
+                        "Do not include unrelated arguments. "
+                        "Extract IDs and numbers exactly from the question."
                     )
                 },
                 {
@@ -225,6 +286,7 @@ def test_tool_selection(question, tools):
             ],
             tools=tools,
             tool_choice="required",
+            parallel_tool_calls=False,
             temperature=0
         )
 
@@ -277,7 +339,6 @@ def run_experiment(experiment_name, tools):
         print("-" * 50)
 
         print("Question:", test["question"])
-
         print("Expected Tool:", test["expected_tool"])
 
         selection = test_tool_selection(
@@ -306,6 +367,7 @@ def run_experiment(experiment_name, tools):
         results.append({
             "question": test["question"],
             "expected_tool": test["expected_tool"],
+            "expected_arguments": test["expected_arguments"],
             "selected": selection,
             "correct": correct
         })
@@ -335,7 +397,6 @@ def main():
     print("\nBONUS: VAGUE VS CLEAR TOOL DESCRIPTIONS")
 
     print("Model:", MODEL_NAME)
-
     print("Total Questions:", len(TEST_QUESTIONS))
 
     # Run vague descriptions

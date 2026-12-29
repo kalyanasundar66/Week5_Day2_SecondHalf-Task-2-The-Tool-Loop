@@ -15,7 +15,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_2o4d5tz4",
+                        "id": "call_cfgcxxac",
                         "function": {
                             "arguments": "{\"order_id\":\"ORD001\"}",
                             "name": "get_order_status"
@@ -27,13 +27,13 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_2o4d5tz4",
+                "tool_call_id": "call_cfgcxxac",
                 "name": "get_order_status",
                 "content": "{\n  \"order_id\": \"ORD001\",\n  \"status\": \"Shipped\",\n  \"estimated_delivery\": \"30 December 2026\"\n}"
             },
             {
                 "role": "assistant",
-                "content": "The current status of your order ORD001 is Shipped, and the estimated delivery date is 30 December 2026."
+                "content": "Order ORD001 is currently shipped, and it is estimated to be delivered by 30 December 2026."
             }
         ],
         "status": "SUCCESS"
@@ -54,7 +54,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_ppn7p1vj",
+                        "id": "call_b1xjqxk9",
                         "function": {
                             "arguments": "{\"customer_id\":\"CUST002\"}",
                             "name": "get_customer"
@@ -66,7 +66,7 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_ppn7p1vj",
+                "tool_call_id": "call_b1xjqxk9",
                 "name": "get_customer",
                 "content": "{\n  \"customer_id\": \"CUST002\",\n  \"name\": \"Priya Sharma\",\n  \"email\": \"priya@example.com\",\n  \"membership\": \"Silver\"\n}"
             },
@@ -93,9 +93,9 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_jahkkum9",
+                        "id": "call_wpu54nty",
                         "function": {
-                            "arguments": "{\"percent\":20,\"amount\":5000}",
+                            "arguments": "{\"amount\":5000,\"percent\":20}",
                             "name": "calculate_discount"
                         },
                         "type": "function",
@@ -105,13 +105,13 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_jahkkum9",
+                "tool_call_id": "call_wpu54nty",
                 "name": "calculate_discount",
                 "content": "{\n  \"original_amount\": 5000,\n  \"discount_percent\": 20,\n  \"discount_amount\": 1000.0,\n  \"final_amount\": 4000.0\n}"
             },
             {
                 "role": "assistant",
-                "content": "A 20% discount on an amount of 5000 results in a discount amount of 1000 and a final payable amount of 4000."
+                "content": "The original amount for the purchase is $5000. With a 20% discount, you will receive a discount amount of $1000. Your final payable price will be $4000."
             }
         ],
         "status": "SUCCESS"
@@ -132,7 +132,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_39bs0f3d",
+                        "id": "call_z0bs0yzc",
                         "function": {
                             "arguments": "{\"order_id\":\"ORD003\"}",
                             "name": "get_order_status"
@@ -141,7 +141,7 @@
                         "index": 0
                     },
                     {
-                        "id": "call_nsmenqva",
+                        "id": "call_xkytxoba",
                         "function": {
                             "arguments": "{\"customer_id\":\"CUST003\"}",
                             "name": "get_customer"
@@ -153,19 +153,19 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_39bs0f3d",
+                "tool_call_id": "call_z0bs0yzc",
                 "name": "get_order_status",
                 "content": "{\n  \"order_id\": \"ORD003\",\n  \"status\": \"Delivered\",\n  \"estimated_delivery\": \"25 December 2026\"\n}"
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_nsmenqva",
+                "tool_call_id": "call_xkytxoba",
                 "name": "get_customer",
                 "content": "{\n  \"customer_id\": \"CUST003\",\n  \"name\": \"Rahul Kumar\",\n  \"email\": \"rahul@example.com\",\n  \"membership\": \"Platinum\"\n}"
             },
             {
                 "role": "assistant",
-                "content": "The order for ORD003 is currently Delivered and it has an estimated delivery date of 25 December 2026. The membership level of customer CUST003 is Platinum."
+                "content": "The order with ID ORD003 has been delivered and is estimated to be delivered on 25 December 2026. The customer with ID CUST003 is named Rahul Kumar, has the email address rahul@example.com, and belongs to the Platinum membership level."
             }
         ],
         "status": "SUCCESS"
@@ -183,7 +183,7 @@
             },
             {
                 "role": "assistant",
-                "content": "A percentage discount is a way of offering a certain percentage off of a full price. For example, if an item originally costs $100 and has a 20% discount, the customer would pay $80 for the item. This means they saved $20 off the original price, which is 20% of the $100 item cost."
+                "content": "A percentage discount is a way of offering a discount on a purchase. Let's say a product usually costs $100, and the store is offering a 20% discount on it. This means that you would only have to pay 80% of the original price, or $80 for the product. In this case, the discount is 20%, which is calculated as 20/100 of the original price ($100). If the original price is $100, the discount amount would be $20 (20% of $100), and the final price would be $80."
             }
         ],
         "status": "SUCCESS"
