@@ -1,0 +1,140 @@
+{
+    "model": "qwen2.5:1.5b",
+    "total_questions": 5,
+    "vague_accuracy": 100.0,
+    "clear_accuracy": 100.0,
+    "vague_results": [
+        {
+            "question": "Can you check ORD001 and tell me its current shipping status and estimated delivery date?",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD001"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "I need the name, email address, and membership level of customer CUST001.",
+            "expected_tool": "get_customer",
+            "selected": [
+                {
+                    "tool": "get_customer",
+                    "arguments": {
+                        "customer_id": "CUST001"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "Find out whether order ORD002 is still processing or has been shipped.",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD002"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "Please retrieve the account profile for customer CUST003.",
+            "expected_tool": "get_customer",
+            "selected": [
+                {
+                    "tool": "get_customer",
+                    "arguments": {
+                        "customer_id": "CUST003"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "What is the delivery status of order ORD003?",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD003"
+                    }
+                }
+            ],
+            "correct": true
+        }
+    ],
+    "clear_results": [
+        {
+            "question": "Can you check ORD001 and tell me its current shipping status and estimated delivery date?",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD001"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "I need the name, email address, and membership level of customer CUST001.",
+            "expected_tool": "get_customer",
+            "selected": [
+                {
+                    "tool": "get_customer",
+                    "arguments": {
+                        "customer_id": "CUST001"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "Find out whether order ORD002 is still processing or has been shipped.",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD002"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "Please retrieve the account profile for customer CUST003.",
+            "expected_tool": "get_customer",
+            "selected": [
+                {
+                    "tool": "get_customer",
+                    "arguments": {
+                        "customer_id": "CUST003"
+                    }
+                }
+            ],
+            "correct": true
+        },
+        {
+            "question": "What is the delivery status of order ORD003?",
+            "expected_tool": "get_order_status",
+            "selected": [
+                {
+                    "tool": "get_order_status",
+                    "arguments": {
+                        "order_id": "ORD003"
+                    }
+                }
+            ],
+            "correct": true
+        }
+    ]
+}

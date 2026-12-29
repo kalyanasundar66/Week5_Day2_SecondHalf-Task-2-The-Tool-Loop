@@ -26,7 +26,7 @@ When the maximum tool execution rounds are reached, the application makes one fi
 - Test five different user questions.
 - Include one question that does not require a tool.
 - Print the complete conversation message list.
-- Demonstrate vague versus clear tool descriptions.
+- Compare vague versus clear tool descriptions.
 - Handle invalid tool arguments and unexpected execution errors.
 - Validate user inputs.
 - Test maximum-round handling using Pytest.
@@ -36,9 +36,9 @@ When the maximum tool execution rounds are reached, the application makes one fi
 - Python 3.14.10
 - OpenAI Python SDK
 - Ollama
-- Qwen 2.5 1.5B
+- Qwen2.5:1.5b
 - python-dotenv
-- Pytest
+- Pytest 9.2.0
 - JSON
 
 ## Project Structure
@@ -64,8 +64,10 @@ The Tool Loop/
 │
 ├── outputs/
 │   ├── .gitkeep
-│   └── conversations.json
+│   ├── conversations.json
+│   └── bonus_comparison.json
 │
+├── .env
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -75,7 +77,7 @@ The Tool Loop/
 └── README.md
 ```
 
-**Note:** `.env` is a local configuration file and is excluded from Git tracking. Create it locally using `.env.example`.
+**Note:** `.env` is a local configuration file and is excluded from Git tracking. Create it locally using `.env.example`. Do not upload API keys or secrets.
 
 ## Tools Implemented
 
@@ -456,7 +458,7 @@ The model returned a normal text response without requesting any tool.
 
 ## Main Application Results
 
-**Actual latest execution:**
+**Actual execution result:**
 
 ```text
 Total Questions: 5
@@ -475,12 +477,12 @@ Unit tests were implemented using Pytest.
 Run the tests:
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
 ### Latest Actual Execution Result
 
-**Environment:** Windows 11, Python 3.14.10, Pytest 9.2.0
+**Environment:** Windows, Python 3.14.10, Pytest 9.2.0
 
 ```text
 ================================================== test session starts ==================================================
@@ -517,7 +519,7 @@ tests/test_tool_loop.py::test_empty_assistant_content PASSED
 tests/test_tool_loop.py::test_whitespace_assistant_content PASSED
 tests/test_tool_loop.py::test_empty_user_question PASSED
 
-================================================== 27 passed in 2.68s ==================================================
+================================================== 27 passed in 2.51s ==================================================
 ```
 
 ### Unit Test Summary
@@ -552,7 +554,7 @@ tests/test_tool_loop.py::test_empty_user_question PASSED
 | Whitespace assistant content validation | PASS |
 | Empty user question validation | PASS |
 
-**Final Result: 27/27 tests passed.**
+**Final Result: 27/27 tests passed in 2.51 seconds.**
 
 ## Maximum Tool Rounds Test
 
@@ -639,13 +641,26 @@ All these validation tests passed successfully.
 
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
 
-The bonus challenge demonstrates the importance of writing specific tool descriptions.
+### Objective
 
-Two tool-description configurations were tested using the same user question.
+Compare how vague and clear tool descriptions influence LLM tool selection.
 
-### Experiment 1: Vague Descriptions
+The experiment uses two different tool-description configurations and evaluates five questions using each configuration.
 
-Example:
+### Experimental Setup
+
+| Configuration | Details |
+|---|---|
+| Model | Qwen2.5:1.5b |
+| Runtime | Ollama |
+| Vague descriptions | "Gets information." |
+| Clear descriptions | Specific purpose, required inputs, returned information, and usage restrictions |
+| Test questions | 5 |
+| Total tool-selection attempts | 10 |
+
+### Experiment 1: Vague Tool Descriptions
+
+Both tools use the following description:
 
 ```python
 "description": "Gets information."
@@ -656,93 +671,98 @@ This description does not explain:
 - When the tool should be used.
 - What input it requires.
 - What information it returns.
+- When the tool should not be used.
 
-### Experiment 2: Clear Descriptions
+### Experiment 2: Clear Tool Descriptions
 
-The `get_customer` tool uses a description that explains its intended purpose, required customer ID, returned profile details, and distinction from order tracking.
+The `get_order_status` tool explains that it should be used for order shipping, processing, delivery status, and estimated delivery date.
 
-Example:
+The `get_customer` tool explains that it should be used for customer name, email address, and membership information.
 
-```python
-"description": (
-    "Use this tool only when the user asks for "
-    "customer profile information such as name, "
-    "email, or membership level. Requires a customer "
-    "ID and returns customer account details. "
-    "Do not use for order tracking."
-)
+The descriptions also specify required inputs, expected outputs, and situations where each tool should not be used.
+
+### Five Test Questions
+
+| Test | Question | Expected Tool |
+|---|---|---|
+| 1 | Check ORD001 shipping status and delivery date. | get_order_status |
+| 2 | Retrieve name, email, and membership for CUST001. | get_customer |
+| 3 | Check whether ORD002 is processing or shipped. | get_order_status |
+| 4 | Retrieve the account profile for CUST003. | get_customer |
+| 5 | Find the delivery status of ORD003. | get_order_status |
+
+### Actual Latest Execution Results
+
+**Experiment 1: Vague Descriptions**
+
+```text
+Total Questions: 5
+Correct Selections: 5
+Incorrect Selections: 0
+Accuracy: 100.00%
 ```
 
-This description explains:
+**Experiment 2: Clear Descriptions**
 
-- The purpose of the tool.
-- The situations in which it should be selected.
-- The required input.
-- The expected output.
-- When not to use the tool.
+```text
+Total Questions: 5
+Correct Selections: 5
+Incorrect Selections: 0
+Accuracy: 100.00%
+```
 
-### Running the Bonus Challenge
+### Final Comparison
+
+| Metric | Vague Descriptions | Clear Descriptions |
+|---|---:|---:|
+| Total questions | 5 | 5 |
+| Correct selections | 5 | 5 |
+| Incorrect selections | 0 | 0 |
+| Accuracy | 100% | 100% |
+
+### Question-wise Comparison
+
+| Question | Vague | Clear |
+|---|---|---|
+| 1 | CORRECT | CORRECT |
+| 2 | CORRECT | CORRECT |
+| 3 | CORRECT | CORRECT |
+| 4 | CORRECT | CORRECT |
+| 5 | CORRECT | CORRECT |
+
+### Observation
+
+Qwen2.5:1.5b selected the correct tool in all five test cases with both vague and clear descriptions.
+
+The vague descriptions did not cause incorrect tool selection in this experiment.
+
+The model was able to identify the appropriate tools using the function names, parameter names, and user requests.
+
+Although clear descriptions did not improve measured accuracy in this particular experiment, they provide better documentation and explain the purpose, required inputs, expected outputs, and usage restrictions of each tool.
+
+**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports the actual results rather than assuming a failure.
+
+### Bonus Experiment Conclusion
+
+Both configurations achieved 100% accuracy in this experiment.
+
+The experiment successfully compares vague and clear tool descriptions, but does not demonstrate an accuracy improvement because both configurations achieved the same result.
+
+### Running the Bonus Experiment
 
 ```powershell
 python bonus.py
 ```
 
-### Actual Latest Execution Result
-
-**User Question:**
+The comparison results are saved in:
 
 ```text
-Can you look up CUST001 and tell me the customer's
-name, email address, and membership level?
+outputs/bonus_comparison.json
 ```
-
-**Expected Correct Tool:**
-
-```text
-get_customer
-```
-
-**Experiment 1: Vague Tool Descriptions**
-
-```text
-Selected Tool: get_customer
-
-Arguments:
-{
-    "customer_id": "CUST001"
-}
-
-Vague Result: CORRECT
-```
-
-**Experiment 2: Clear Tool Descriptions**
-
-```text
-Selected Tool: get_customer
-
-Arguments:
-{
-    "customer_id": "CUST001"
-}
-
-Clear Result: CORRECT
-```
-
-### Observation
-
-The model selected the correct `get_customer` tool in both experiments and supplied the correct customer ID.
-
-The vague descriptions did not cause an incorrect selection in this particular run.
-
-However, clear descriptions provide more information about the purpose of each tool, its required inputs, its expected output, and when it should or should not be used.
-
-This experiment demonstrates the value of descriptive tool schemas while acknowledging that vague descriptions do not necessarily cause incorrect tool selection in every model execution.
-
-**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports the actual results rather than assuming a failure.
 
 ## Conversation Output
 
-The complete message history for all five questions is stored in:
+The complete message history for all five main questions is stored in:
 
 ```text
 outputs/conversations.json
@@ -757,7 +777,21 @@ Each conversation includes:
 - Final assistant response.
 - Execution status.
 
-This demonstrates how the conversation message list is maintained throughout the tool loop.
+The bonus experiment results are stored separately in:
+
+```text
+outputs/bonus_comparison.json
+```
+
+This file contains:
+
+- Model name.
+- Total number of questions.
+- Vague-description accuracy.
+- Clear-description accuracy.
+- Selected tools.
+- Selected arguments.
+- Correctness of each selection.
 
 ## Key Concepts Learned
 
@@ -794,14 +828,20 @@ The maximum tool execution round handling was implemented to allow one final LLM
 
 Additional validation and automated tests were implemented for invalid inputs, malformed JSON arguments, unexpected tool execution errors, empty LLM responses, and maximum tool-round enforcement.
 
-The bonus experiment compared vague and clear tool descriptions. The model selected the correct tool in both experiments, demonstrating that actual tool selection depends on the model's interpretation of the available tool definitions.
+The bonus experiment compared vague and clear tool descriptions across five questions. Both configurations achieved 100% accuracy with the selected model. The results were recorded without claiming an improvement that the experiment did not demonstrate.
 
-The complete conversation histories were saved in JSON format for submission and evaluation.
+The complete conversation histories and bonus comparison results were saved in JSON format for submission and evaluation.
 
-**Project Status: Core Task Completed Successfully.**
+### Final Project Status
 
-**Main Application: 5/5 Questions Passed.**
+- **Core Task:** Completed Successfully
+- **Main Application:** 5/5 Questions Passed
+- **Unit Tests:** 27/27 Passed
+- **Test Execution Time:** 2.51 seconds
+- **Bonus Experiment:** 10 Tool-Selection Attempts Completed
+- **Vague Description Accuracy:** 100%
+- **Clear Description Accuracy:** 100%
+- **Conversation Output:** Saved
+- **Bonus Comparison Output:** Saved
 
-**Unit Tests: 27/27 Passed.**
-
-**Bonus Experiment: Executed Successfully.**
+**Project Status: COMPLETED SUCCESSFULLY.**

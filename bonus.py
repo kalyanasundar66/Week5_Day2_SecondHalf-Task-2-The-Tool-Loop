@@ -1,3 +1,4 @@
+
 import json
 import os
 
@@ -5,11 +6,14 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 
-# Load environment variables.
+# ==================================================
+# 1. CONFIGURATION
+# ==================================================
+
 load_dotenv()
 
 client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
+    api_key=os.getenv("OPENAI_API_KEY", "ollama"),
     base_url=os.getenv(
         "OPENAI_BASE_URL",
         "http://localhost:11434/v1"
@@ -19,20 +23,65 @@ client = OpenAI(
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:1.5b")
 
 
-QUESTION = (
-    "Can you look up CUST001 and tell me the customer's "
-    "name, email address, and membership level?"
-)
+# ==================================================
+# 2. TEST QUESTIONS
+# ==================================================
 
-EXPECTED_TOOL = "get_customer"
-EXPECTED_ARGUMENT = {
-    "customer_id": "CUST001"
-}
+TEST_QUESTIONS = [
+    {
+        "question": (
+            "Can you check ORD001 and tell me its current "
+            "shipping status and estimated delivery date?"
+        ),
+        "expected_tool": "get_order_status",
+        "expected_arguments": {
+            "order_id": "ORD001"
+        }
+    },
+    {
+        "question": (
+            "I need the name, email address, and membership "
+            "level of customer CUST001."
+        ),
+        "expected_tool": "get_customer",
+        "expected_arguments": {
+            "customer_id": "CUST001"
+        }
+    },
+    {
+        "question": (
+            "Find out whether order ORD002 is still processing "
+            "or has been shipped."
+        ),
+        "expected_tool": "get_order_status",
+        "expected_arguments": {
+            "order_id": "ORD002"
+        }
+    },
+    {
+        "question": (
+            "Please retrieve the account profile for customer CUST003."
+        ),
+        "expected_tool": "get_customer",
+        "expected_arguments": {
+            "customer_id": "CUST003"
+        }
+    },
+    {
+        "question": (
+            "What is the delivery status of order ORD003?"
+        ),
+        "expected_tool": "get_order_status",
+        "expected_arguments": {
+            "order_id": "ORD003"
+        }
+    }
+]
 
 
-# --------------------------------------------------
-# Experiment 1: Vague Tool Descriptions
-# --------------------------------------------------
+# ==================================================
+# 3. VAGUE TOOL DESCRIPTIONS
+# ==================================================
 
 VAGUE_TOOLS = [
     {
@@ -72,9 +121,9 @@ VAGUE_TOOLS = [
 ]
 
 
-# --------------------------------------------------
-# Experiment 2: Clear Tool Descriptions
-# --------------------------------------------------
+# ==================================================
+# 4. CLEAR TOOL DESCRIPTIONS
+# ==================================================
 
 CLEAR_TOOLS = [
     {
@@ -82,12 +131,13 @@ CLEAR_TOOLS = [
         "function": {
             "name": "get_order_status",
             "description": (
-                "Use this tool only when the user asks about "
-                "an existing order's shipping, processing, "
-                "delivery status, or estimated delivery date. "
-                "Requires an order ID and returns the order ID, "
-                "current status, and estimated delivery date. "
-                "Do not use for customer profile questions."
+                "Use this tool when the user asks about an "
+                "existing order's shipping status, processing "
+                "status, delivery status, or estimated delivery "
+                "date. Requires an order ID and returns the "
+                "order ID, current status, and estimated "
+                "delivery date. Do not use for customer "
+                "profile questions."
             ),
             "parameters": {
                 "type": "object",
@@ -107,11 +157,11 @@ CLEAR_TOOLS = [
         "function": {
             "name": "get_customer",
             "description": (
-                "Use this tool only when the user asks for "
-                "customer profile information such as name, "
-                "email, or membership level. Requires a customer "
-                "ID and returns customer account details. "
-                "Do not use for order tracking."
+                "Use this tool when the user asks for customer "
+                "profile information such as name, email address, "
+                "or membership level. Requires a customer ID and "
+                "returns customer account details. Do not use "
+                "for order tracking."
             ),
             "parameters": {
                 "type": "object",
@@ -129,166 +179,287 @@ CLEAR_TOOLS = [
 ]
 
 
-# --------------------------------------------------
-# Run Tool Selection Experiment
-# --------------------------------------------------
+# ==================================================
+# 5. VALIDATE SELECTION
+# ==================================================
 
-def test_tool_description(experiment_name, tools):
+def is_correct(selection, expected_tool, expected_arguments):
 
-    print("\n" + "=" * 65)
-    print(experiment_name)
-    print("=" * 65)
+    if not selection:
+        return False
 
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "Select the most appropriate tool for the "
-                    "user's request. Use the correct tool and "
-                    "provide its required arguments. "
-                    "Do not invent IDs or arguments."
-                )
-            },
-            {
-                "role": "user",
-                "content": QUESTION
-            }
-        ],
-        tools=tools,
-        tool_choice="required",
-        temperature=0
+    if len(selection) != 1:
+        return False
+
+    selected = selection[0]
+
+    return (
+        selected["tool"] == expected_tool
+        and selected["arguments"] == expected_arguments
     )
 
-    message = response.choices[0].message
 
-    if not message.tool_calls:
-        print("No tool was selected.")
-        return None
+# ==================================================
+# 6. RUN ONE TOOL-SELECTION TEST
+# ==================================================
 
-    selected_tools = []
+def test_tool_selection(question, tools):
 
-    for call in message.tool_calls:
-
-        tool_name = call.function.name
-
-        try:
-            arguments = json.loads(
-                call.function.arguments or "{}"
-            )
-
-        except json.JSONDecodeError:
-            arguments = {
-                "error": "Invalid JSON arguments"
-            }
-
-        selected_tools.append({
-            "tool": tool_name,
-            "arguments": arguments
-        })
-
-        print("Selected Tool:", tool_name)
-        print(
-            "Arguments:",
-            json.dumps(arguments, indent=4)
+    try:
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Select the most appropriate tool for "
+                        "the user's request. Use exactly one "
+                        "appropriate tool. Provide valid "
+                        "arguments. Do not invent IDs."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": question
+                }
+            ],
+            tools=tools,
+            tool_choice="required",
+            temperature=0
         )
 
-    return selected_tools
+        message = response.choices[0].message
+
+        if not message.tool_calls:
+            return None
+
+        selected_tools = []
+
+        for call in message.tool_calls:
+
+            try:
+                arguments = json.loads(
+                    call.function.arguments or "{}"
+                )
+
+            except json.JSONDecodeError:
+                arguments = {
+                    "error": "Invalid JSON arguments"
+                }
+
+            selected_tools.append({
+                "tool": call.function.name,
+                "arguments": arguments
+            })
+
+        return selected_tools
+
+    except Exception as error:
+        print("API Error:", str(error))
+        return None
 
 
-# --------------------------------------------------
-# Compare Results
-# --------------------------------------------------
+# ==================================================
+# 7. RUN COMPLETE EXPERIMENT
+# ==================================================
+
+def run_experiment(experiment_name, tools):
+
+    print("\n" + "=" * 75)
+    print(experiment_name)
+    print("=" * 75)
+
+    results = []
+
+    for index, test in enumerate(TEST_QUESTIONS, start=1):
+
+        print(f"\nTEST {index}")
+        print("-" * 50)
+
+        print("Question:", test["question"])
+
+        print("Expected Tool:", test["expected_tool"])
+
+        selection = test_tool_selection(
+            test["question"],
+            tools
+        )
+
+        if selection is None:
+            print("Selected Tool: NONE")
+            correct = False
+
+        else:
+            print("Selected Tool:", selection)
+
+            correct = is_correct(
+                selection,
+                test["expected_tool"],
+                test["expected_arguments"]
+            )
+
+        print(
+            "Result:",
+            "CORRECT" if correct else "INCORRECT"
+        )
+
+        results.append({
+            "question": test["question"],
+            "expected_tool": test["expected_tool"],
+            "selected": selection,
+            "correct": correct
+        })
+
+    correct_count = sum(
+        1 for result in results if result["correct"]
+    )
+
+    accuracy = (correct_count / len(results)) * 100
+
+    print("\nExperiment Summary")
+    print("-" * 50)
+    print("Total Questions:", len(results))
+    print("Correct Selections:", correct_count)
+    print("Incorrect Selections:", len(results) - correct_count)
+    print(f"Accuracy: {accuracy:.2f}%")
+
+    return results
+
+
+# ==================================================
+# 8. MAIN COMPARISON
+# ==================================================
 
 def main():
 
     print("\nBONUS: VAGUE VS CLEAR TOOL DESCRIPTIONS")
 
-    print("\nUser Question:")
-    print(QUESTION)
+    print("Model:", MODEL_NAME)
 
-    print("\nExpected Correct Tool:", EXPECTED_TOOL)
+    print("Total Questions:", len(TEST_QUESTIONS))
 
-    # Experiment 1.
-    vague_selection = test_tool_description(
+    # Run vague descriptions
+    vague_results = run_experiment(
         "EXPERIMENT 1: VAGUE TOOL DESCRIPTIONS",
         VAGUE_TOOLS
     )
 
-    # Experiment 2.
-    clear_selection = test_tool_description(
+    # Run clear descriptions
+    clear_results = run_experiment(
         "EXPERIMENT 2: CLEAR TOOL DESCRIPTIONS",
         CLEAR_TOOLS
     )
 
-    print("\n" + "=" * 65)
-    print("EXPERIMENT COMPARISON")
-    print("=" * 65)
+    # Calculate accuracy
+    vague_correct = sum(
+        1 for result in vague_results if result["correct"]
+    )
 
-    def is_correct(selection):
+    clear_correct = sum(
+        1 for result in clear_results if result["correct"]
+    )
 
-        if not selection or len(selection) != 1:
-            return False
+    total = len(TEST_QUESTIONS)
 
-        return (
-            selection[0]["tool"] == EXPECTED_TOOL
-            and selection[0]["arguments"] == EXPECTED_ARGUMENT
-        )
+    vague_accuracy = (vague_correct / total) * 100
+    clear_accuracy = (clear_correct / total) * 100
 
-    if vague_selection is None:
-        print("Vague Description: NO TOOL SELECTED")
-    else:
-        print("Vague Description:", vague_selection)
-        print(
-            "Vague Result:",
-            "CORRECT" if is_correct(vague_selection)
-            else "INCORRECT"
-        )
+    # Final comparison
+    print("\n" + "=" * 75)
+    print("FINAL EXPERIMENT COMPARISON")
+    print("=" * 75)
 
-    if clear_selection is None:
-        print("Clear Description: NO TOOL SELECTED")
-    else:
-        print("Clear Description:", clear_selection)
-        print(
-            "Clear Result:",
-            "CORRECT" if is_correct(clear_selection)
-            else "INCORRECT"
-        )
+    print(
+        f"Vague Descriptions: {vague_correct}/{total} "
+        f"({vague_accuracy:.2f}%)"
+    )
 
-    print("\nObservation:")
+    print(
+        f"Clear Descriptions: {clear_correct}/{total} "
+        f"({clear_accuracy:.2f}%)"
+    )
 
-    if vague_selection is None and is_correct(clear_selection):
-        print(
-            "The vague descriptions did not produce a tool call, "
-            "while the clear descriptions resulted in the correct "
-            "tool selection."
-        )
+    print("\nQuestion-wise Comparison")
+    print("-" * 75)
 
-    elif (
-        vague_selection is not None
-        and not is_correct(vague_selection)
-        and is_correct(clear_selection)
+    for index, (vague, clear) in enumerate(
+        zip(vague_results, clear_results),
+        start=1
     ):
-        print(
-            "The vague descriptions resulted in an incorrect "
-            "tool selection, while the clear descriptions helped "
-            "the model select the correct tool."
+
+        vague_status = (
+            "CORRECT" if vague["correct"] else "INCORRECT"
         )
 
-    elif is_correct(vague_selection) and is_correct(clear_selection):
+        clear_status = (
+            "CORRECT" if clear["correct"] else "INCORRECT"
+        )
+
         print(
-            "The model selected the correct tool in both experiments. "
-            "The vague descriptions did not cause a wrong selection "
-            "in this run."
+            f"Question {index}: "
+            f"Vague = {vague_status} | "
+            f"Clear = {clear_status}"
+        )
+
+    # Observation
+    print("\nObservation")
+    print("-" * 75)
+
+    if vague_accuracy < clear_accuracy:
+
+        print(
+            "Clear tool descriptions improved tool-selection "
+            "accuracy in this experiment."
+        )
+
+    elif vague_accuracy == clear_accuracy:
+
+        print(
+            "Both experiments achieved the same accuracy. "
+            "The model's selections were not measurably improved "
+            "by clearer descriptions in this run."
         )
 
     else:
+
         print(
-            "The experiment was inconclusive. Review the tool "
-            "selection results."
+            "Vague descriptions achieved higher accuracy in this "
+            "run. Further testing is needed before drawing a "
+            "conclusion."
         )
 
+    # Save results
+    output = {
+        "model": MODEL_NAME,
+        "total_questions": total,
+        "vague_accuracy": vague_accuracy,
+        "clear_accuracy": clear_accuracy,
+        "vague_results": vague_results,
+        "clear_results": clear_results
+    }
+
+    os.makedirs("outputs", exist_ok=True)
+
+    with open(
+        "outputs/bonus_comparison.json",
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(
+            output,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+    print("\nResults saved to:")
+    print("outputs/bonus_comparison.json")
+
+
+# ==================================================
+# 9. ENTRY POINT
+# ==================================================
 
 if __name__ == "__main__":
     main()
