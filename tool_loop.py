@@ -1,0 +1,173 @@
+import json
+import os
+
+from openai import OpenAI
+from dotenv import load_dotenv
+
+from config.tool_schemas import TOOLS
+from services.tool_executor import execute_tool
+
+
+load_dotenv()
+
+MAX_TOOL_ROUNDS = int(os.getenv("MAX_TOOL_ROUNDS", "5"))
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=os.getenv(
+        "OPENAI_BASE_URL",
+        "http://localhost:11434/v1"
+    )
+)
+
+MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:1.5b")
+
+
+SYSTEM_PROMPT = """
+You are a helpful e-commerce customer support assistant.
+
+You can use the following tools:
+
+1. get_order_status:
+   Retrieve order delivery and shipping information.
+
+2. get_customer:
+   Retrieve customer profile information.
+
+3. calculate_discount:
+   Calculate a percentage-based discount and final price.
+
+Instructions:
+- Use tools whenever the user requests information that requires them.
+- Select the correct tool based on the user's intent.
+- Never invent tool results.
+- Ask for missing required information instead of guessing.
+- For general knowledge questions, answer without using tools.
+- After receiving tool results, explain them clearly.
+"""
+
+
+def run_tool_loop(question: str, print_messages: bool = True) -> list:
+    """
+    Reusable LLM tool-calling loop.
+
+    Maximum number of tool execution rounds: 5.
+    Returns the complete conversation message list.
+    """
+
+    messages = [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        },
+        {
+            "role": "user",
+            "content": question
+        }
+    ]
+
+    for round_number in range(1, MAX_TOOL_ROUNDS + 1):
+
+        if print_messages:
+            print(f"\n--- LLM Call: Round {round_number} ---")
+
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=messages,
+            tools=TOOLS,
+            tool_choice="auto"
+        )
+
+        assistant_message = response.choices[0].message
+
+        # Convert the assistant response into a message.
+        assistant_entry = {
+            "role": "assistant",
+            "content": assistant_message.content
+        }
+
+        if assistant_message.tool_calls:
+            assistant_entry["tool_calls"] = [
+                tool_call.model_dump(
+                    exclude_none=True
+                )
+                for tool_call in assistant_message.tool_calls
+            ]
+
+        messages.append(assistant_entry)
+
+        # If the model returns normal text, stop the loop.
+        if not assistant_message.tool_calls:
+
+            if print_messages:
+                print("\nAssistant Final Answer:")
+                print(assistant_message.content)
+
+            break
+
+        # Execute every requested tool call.
+        for tool_call in assistant_message.tool_calls:
+
+            tool_name = tool_call.function.name
+
+            try:
+                arguments = json.loads(
+                    tool_call.function.arguments or "{}"
+                )
+
+                if print_messages:
+                    print(f"\nExecuting Tool: {tool_name}")
+                    print(f"Arguments: {arguments}")
+
+                result = execute_tool(
+                    tool_name,
+                    arguments
+                )
+
+            except json.JSONDecodeError:
+                result = json.dumps({
+                    "error": "Invalid JSON tool arguments."
+                })
+
+            # Append the tool result to the messages.
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "name": tool_name,
+                "content": result
+            })
+
+            if print_messages:
+                print(f"Tool Result: {result}")
+
+        # On the fifth round, stop without making a sixth LLM call.
+        if round_number == MAX_TOOL_ROUNDS:
+
+            if print_messages:
+                print("\nMaximum tool rounds reached.")
+
+            messages.append({
+                "role": "assistant",
+                "content": (
+                    "The maximum tool execution rounds were reached. "
+                    "Please try a simpler request."
+                )
+            })
+
+    return messages
+
+
+def print_conversation(messages: list):
+    """
+    Print the complete conversation.
+    """
+
+    print("\n" + "=" * 70)
+    print("FULL CONVERSATION MESSAGE LIST")
+    print("=" * 70)
+
+    for index, message in enumerate(messages, start=1):
+
+        print(f"\nMESSAGE {index}")
+        print("-" * 50)
+        print(json.dumps(message, indent=4, ensure_ascii=False))

@@ -1,0 +1,186 @@
+[
+    {
+        "question": "What is the current status of order ORD001?",
+        "messages": [
+            {
+                "role": "system",
+                "content": "\nYou are a helpful e-commerce customer support assistant.\n\nYou can use the following tools:\n\n1. get_order_status:\n   Retrieve order delivery and shipping information.\n\n2. get_customer:\n   Retrieve customer profile information.\n\n3. calculate_discount:\n   Calculate a percentage-based discount and final price.\n\nInstructions:\n- Use tools whenever the user requests information that requires them.\n- Select the correct tool based on the user's intent.\n- Never invent tool results.\n- Ask for missing required information instead of guessing.\n- For general knowledge questions, answer without using tools.\n- After receiving tool results, explain them clearly.\n"
+            },
+            {
+                "role": "user",
+                "content": "What is the current status of order ORD001?"
+            },
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "call_u7f6o4f3",
+                        "function": {
+                            "arguments": "{\"order_id\":\"ORD001\"}",
+                            "name": "get_order_status"
+                        },
+                        "type": "function",
+                        "index": 0
+                    }
+                ]
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_u7f6o4f3",
+                "name": "get_order_status",
+                "content": "{\n  \"order_id\": \"ORD001\",\n  \"status\": \"Shipped\",\n  \"estimated_delivery\": \"30 December 2026\"\n}"
+            },
+            {
+                "role": "assistant",
+                "content": "The current status of order ORD001 is Shipped, and the estimated delivery date is 30 December 2026."
+            }
+        ]
+    },
+    {
+        "question": "Find customer details for CUST002, including name, email and membership.",
+        "messages": [
+            {
+                "role": "system",
+                "content": "\nYou are a helpful e-commerce customer support assistant.\n\nYou can use the following tools:\n\n1. get_order_status:\n   Retrieve order delivery and shipping information.\n\n2. get_customer:\n   Retrieve customer profile information.\n\n3. calculate_discount:\n   Calculate a percentage-based discount and final price.\n\nInstructions:\n- Use tools whenever the user requests information that requires them.\n- Select the correct tool based on the user's intent.\n- Never invent tool results.\n- Ask for missing required information instead of guessing.\n- For general knowledge questions, answer without using tools.\n- After receiving tool results, explain them clearly.\n"
+            },
+            {
+                "role": "user",
+                "content": "Find customer details for CUST002, including name, email and membership."
+            },
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "call_bi6j9mps",
+                        "function": {
+                            "arguments": "{\"customer_id\":\"CUST002\"}",
+                            "name": "get_customer"
+                        },
+                        "type": "function",
+                        "index": 0
+                    }
+                ]
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_bi6j9mps",
+                "name": "get_customer",
+                "content": "{\n  \"customer_id\": \"CUST002\",\n  \"name\": \"Priya Sharma\",\n  \"email\": \"priya@example.com\",\n  \"membership\": \"Silver\"\n}"
+            },
+            {
+                "role": "assistant",
+                "content": "The customer details for CUST002 are as follows:\n\n- Name: Priya Sharma\n- Email: priya@example.com\n- Membership: Silver"
+            }
+        ]
+    },
+    {
+        "question": "Calculate a 20% discount on an amount of 5000.",
+        "messages": [
+            {
+                "role": "system",
+                "content": "\nYou are a helpful e-commerce customer support assistant.\n\nYou can use the following tools:\n\n1. get_order_status:\n   Retrieve order delivery and shipping information.\n\n2. get_customer:\n   Retrieve customer profile information.\n\n3. calculate_discount:\n   Calculate a percentage-based discount and final price.\n\nInstructions:\n- Use tools whenever the user requests information that requires them.\n- Select the correct tool based on the user's intent.\n- Never invent tool results.\n- Ask for missing required information instead of guessing.\n- For general knowledge questions, answer without using tools.\n- After receiving tool results, explain them clearly.\n"
+            },
+            {
+                "role": "user",
+                "content": "Calculate a 20% discount on an amount of 5000."
+            },
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "call_equxde35",
+                        "function": {
+                            "arguments": "{\"amount\":5000,\"percent\":20}",
+                            "name": "calculate_discount"
+                        },
+                        "type": "function",
+                        "index": 0
+                    }
+                ]
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_equxde35",
+                "name": "calculate_discount",
+                "content": "{\n  \"original_amount\": 5000,\n  \"discount_percent\": 20,\n  \"discount_amount\": 1000.0,\n  \"final_amount\": 4000.0\n}"
+            },
+            {
+                "role": "assistant",
+                "content": "The original amount was $5,000. With a 20% discount, the discount amount is $1,000, and the final payable amount is $4,000."
+            }
+        ]
+    },
+    {
+        "question": "What is the status of order ORD003 and what is the membership level of customer CUST003?",
+        "messages": [
+            {
+                "role": "system",
+                "content": "\nYou are a helpful e-commerce customer support assistant.\n\nYou can use the following tools:\n\n1. get_order_status:\n   Retrieve order delivery and shipping information.\n\n2. get_customer:\n   Retrieve customer profile information.\n\n3. calculate_discount:\n   Calculate a percentage-based discount and final price.\n\nInstructions:\n- Use tools whenever the user requests information that requires them.\n- Select the correct tool based on the user's intent.\n- Never invent tool results.\n- Ask for missing required information instead of guessing.\n- For general knowledge questions, answer without using tools.\n- After receiving tool results, explain them clearly.\n"
+            },
+            {
+                "role": "user",
+                "content": "What is the status of order ORD003 and what is the membership level of customer CUST003?"
+            },
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "call_pfhcs0p8",
+                        "function": {
+                            "arguments": "{\"order_id\":\"ORD003\"}",
+                            "name": "get_order_status"
+                        },
+                        "type": "function",
+                        "index": 0
+                    },
+                    {
+                        "id": "call_8ufzferr",
+                        "function": {
+                            "arguments": "{\"customer_id\":\"CUST003\"}",
+                            "name": "get_customer"
+                        },
+                        "type": "function",
+                        "index": 1
+                    }
+                ]
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_pfhcs0p8",
+                "name": "get_order_status",
+                "content": "{\n  \"order_id\": \"ORD003\",\n  \"status\": \"Delivered\",\n  \"estimated_delivery\": \"25 December 2026\"\n}"
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_8ufzferr",
+                "name": "get_customer",
+                "content": "{\n  \"customer_id\": \"CUST003\",\n  \"name\": \"Rahul Kumar\",\n  \"email\": \"rahul@example.com\",\n  \"membership\": \"Platinum\"\n}"
+            },
+            {
+                "role": "assistant",
+                "content": "The order with ID ORD003 is currently delivered and is expected to be delivered by December 25, 2026. The customer CUST003 belongs to the Platinum membership level."
+            }
+        ]
+    },
+    {
+        "question": "Explain what a percentage discount means with a simple example.",
+        "messages": [
+            {
+                "role": "system",
+                "content": "\nYou are a helpful e-commerce customer support assistant.\n\nYou can use the following tools:\n\n1. get_order_status:\n   Retrieve order delivery and shipping information.\n\n2. get_customer:\n   Retrieve customer profile information.\n\n3. calculate_discount:\n   Calculate a percentage-based discount and final price.\n\nInstructions:\n- Use tools whenever the user requests information that requires them.\n- Select the correct tool based on the user's intent.\n- Never invent tool results.\n- Ask for missing required information instead of guessing.\n- For general knowledge questions, answer without using tools.\n- After receiving tool results, explain them clearly.\n"
+            },
+            {
+                "role": "user",
+                "content": "Explain what a percentage discount means with a simple example."
+            },
+            {
+                "role": "assistant",
+                "content": "A percentage discount is a way to calculate a discount on an item's price. It's a common method used to offer customers a discount on their purchases. For example, if an item originally costs $100 and there's a 20% discount, you would first calculate 20% of $100, which is $20. The final price after the discount would be $100 - $20 = $80. So, the customer would pay $80 for the item, which is $20 less than the original price. This $20 is the discount amount, and it's determined as a percentage of the original price. In this case, the discount is 20% off."
+            }
+        ]
+    }
+]

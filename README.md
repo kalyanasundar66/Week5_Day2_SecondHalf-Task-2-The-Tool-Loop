@@ -1,0 +1,576 @@
+# Week 5 – Day 2 – Second Half
+# Task 2: The Tool Loop
+
+## Project Overview
+
+This project demonstrates how to implement a reusable LLM Tool Calling Loop using Python and the OpenAI-compatible API.
+
+The application allows an LLM to identify when an external tool is required, execute the appropriate Python function, receive the tool result, and generate a final response.
+
+The tool loop continues until the model returns a normal text response or the maximum of 5 tool execution rounds is reached.
+
+## Objectives
+
+- Create three Python tools.
+- Define tool schemas with specific descriptions.
+- Implement a reusable LLM tool-calling loop.
+- Execute tool calls requested by the LLM.
+- Append tool results to the conversation message list.
+- Call the LLM again after tool execution.
+- Stop when the model returns a normal text response.
+- Limit tool execution to a maximum of 5 rounds.
+- Test five different user questions.
+- Print the complete conversation message list.
+- Demonstrate the effect of vague versus clear tool descriptions.
+
+## Technologies Used
+
+- Python 3.14.10
+- OpenAI Python SDK
+- Ollama
+- Qwen 2.5 1.5B
+- python-dotenv
+- Pytest
+- JSON
+
+## Project Structure
+
+```text
+The Tool Loop/
+│
+├── tools/
+│   ├── __init__.py
+│   └── tool_functions.py
+│
+├── config/
+│   ├── __init__.py
+│   └── tool_schemas.py
+│
+├── services/
+│   ├── __init__.py
+│   └── tool_executor.py
+│
+├── tests/
+│   ├── __init__.py
+│   └── test_tool_loop.py
+│
+├── outputs/
+│   ├── .gitkeep
+│   └── conversations.json
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── requirements.txt
+├── main.py
+├── tool_loop.py
+├── bonus.py
+└── README.md
+```
+
+## Tools Implemented
+
+### 1. get_order_status(order_id)
+
+**Purpose:** Retrieve the current status of an existing customer order.
+
+**When to use:**
+- When the user asks about order status.
+- When the user asks about shipping progress.
+- When the user asks about estimated delivery.
+
+**Input:**
+
+```python
+get_order_status("ORD001")
+```
+
+**Example Output:**
+
+```json
+{
+    "order_id": "ORD001",
+    "status": "Shipped",
+    "estimated_delivery": "30 December 2026"
+}
+```
+
+### 2. get_customer(customer_id)
+
+**Purpose:** Retrieve customer account information.
+
+**When to use:**
+- When the user asks for customer details.
+- When the user asks for customer name or email.
+- When the user asks about membership level.
+
+**Input:**
+
+```python
+get_customer("CUST002")
+```
+
+**Example Output:**
+
+```json
+{
+    "customer_id": "CUST002",
+    "name": "Priya Sharma",
+    "email": "priya@example.com",
+    "membership": "Silver"
+}
+```
+
+### 3. calculate_discount(amount, percent)
+
+**Purpose:** Calculate the discount amount and final payable price.
+
+**When to use:**
+- When the user asks for a percentage-based discount.
+- When the user wants to calculate savings.
+- When the user wants to know the final price after a discount.
+
+**Input:**
+
+```python
+calculate_discount(5000, 20)
+```
+
+**Example Output:**
+
+```json
+{
+    "original_amount": 5000,
+    "discount_percent": 20,
+    "discount_amount": 1000.0,
+    "final_amount": 4000.0
+}
+```
+
+## Tool Loop Implementation
+
+The reusable tool loop is implemented in `tool_loop.py`.
+
+### Execution Process
+
+1. Receive a user question.
+2. Add the user question to the conversation message list.
+3. Send the messages and available tool schemas to the LLM.
+4. Check whether the assistant requested any tool calls.
+5. Identify the requested tool and its arguments.
+6. Execute the corresponding Python function.
+7. Append the tool execution result to the message list.
+8. Call the LLM again with the updated conversation.
+9. Continue until the LLM returns normal text.
+10. Stop after a maximum of 5 tool execution rounds.
+
+### Workflow Diagram
+
+```mermaid
+flowchart TD
+    A[User Question] --> B[Call LLM]
+    B --> C{Tool Calls?}
+    C -->|No| D[Return Final Text]
+    C -->|Yes| E[Execute Tool Functions]
+    E --> F[Append Tool Results]
+    F --> G{Maximum 5 Rounds?}
+    G -->|No| B
+    G -->|Yes| H[Stop Tool Loop]
+```
+
+### Important Implementation Details
+
+- Uses OpenAI-compatible function calling.
+- Uses `tool_choice="auto"` to allow the LLM to decide when tools are required.
+- Supports multiple tool calls in a single round.
+- Uses `tool_call_id` to associate tool results with the corresponding requests.
+- Handles invalid JSON arguments and tool execution errors.
+- Returns the complete conversation message list.
+- Prevents a sixth tool execution round.
+
+## Configuration
+
+The project uses environment variables stored in `.env`.
+
+Example configuration:
+
+```env
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+MODEL_NAME=qwen2.5:1.5b
+MAX_TOOL_ROUNDS=5
+```
+
+### Local Model
+
+The project uses the following Ollama model:
+
+```text
+qwen2.5:1.5b
+```
+
+Check installed models:
+
+```powershell
+ollama list
+```
+
+Check whether Ollama is running:
+
+```powershell
+ollama ps
+```
+
+Ollama normally runs as a background service on port `11434`. If it is already running, there is no need to start another `ollama serve` process.
+
+## Installation
+
+### Step 1: Create Virtual Environment
+
+```powershell
+python -m venv .venv
+```
+
+### Step 2: Activate Virtual Environment
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### Step 3: Install Dependencies
+
+```powershell
+pip install -r requirements.txt
+```
+
+### Step 4: Configure Environment Variables
+
+Create the `.env` file and add your Ollama configuration.
+
+### Step 5: Verify Ollama
+
+```powershell
+ollama list
+```
+
+Make sure `qwen2.5:1.5b` is available.
+
+## Running the Application
+
+Execute:
+
+```powershell
+python main.py
+```
+
+The application runs five questions and displays:
+
+- User question.
+- LLM call rounds.
+- Selected tool.
+- Tool arguments.
+- Tool execution results.
+- Final assistant response.
+- Complete conversation message list.
+
+All five conversations are saved to:
+
+```text
+outputs/conversations.json
+```
+
+## Test Questions and Results
+
+The application was tested with five questions.
+
+| Test | User Question | Expected Tool | Result |
+|---|---|---|---|
+| 1 | What is the current status of order ORD001? | get_order_status | PASS |
+| 2 | Find customer details for CUST002. | get_customer | PASS |
+| 3 | Calculate a 20% discount on 5000. | calculate_discount | PASS |
+| 4 | Find order ORD003 status and customer CUST003 membership. | Two tools | PASS |
+| 5 | Explain what a percentage discount means. | No tool | PASS |
+
+### Test 1: Order Status
+
+**Input:**
+
+```text
+What is the current status of order ORD001?
+```
+
+**Result:**
+
+```text
+Order ID: ORD001
+Status: Shipped
+Estimated Delivery: 30 December 2026
+```
+
+**Tool Used:** `get_order_status`
+
+### Test 2: Customer Details
+
+**Input:**
+
+```text
+Find customer details for CUST002,
+including name, email and membership.
+```
+
+**Result:**
+
+```text
+Customer ID: CUST002
+Name: Priya Sharma
+Email: priya@example.com
+Membership: Silver
+```
+
+**Tool Used:** `get_customer`
+
+### Test 3: Discount Calculation
+
+**Input:**
+
+```text
+Calculate a 20% discount on an amount of 5000.
+```
+
+**Result:**
+
+```text
+Original Amount: 5000
+Discount Percentage: 20%
+Discount Amount: 1000
+Final Payable Amount: 4000
+```
+
+**Tool Used:** `calculate_discount`
+
+### Test 4: Multiple Tool Calls
+
+**Input:**
+
+```text
+What is the status of order ORD003 and
+what is the membership level of customer CUST003?
+```
+
+**Results:**
+
+```text
+Order ID: ORD003
+Status: Delivered
+
+Customer ID: CUST003
+Name: Rahul Kumar
+Membership: Platinum
+```
+
+**Tools Used:**
+- `get_order_status`
+- `get_customer`
+
+Both tools were successfully executed within the same LLM tool-calling round.
+
+### Test 5: No Tool Required
+
+**Input:**
+
+```text
+Explain what a percentage discount means with a simple example.
+```
+
+**Result:**
+
+The LLM explained percentage discounts using a $100 item and a 20% discount.
+
+```text
+Original Price: $100
+Discount: 20%
+Discount Amount: $20
+Final Price: $80
+```
+
+**Tool Used:** None.
+
+The model returned a normal text response without requesting any tool.
+
+## Test Results
+
+### Main Application
+
+```text
+Total Questions: 5
+Successful Questions: 5
+Failed Questions: 0
+
+Tool-based Questions: 4
+No-tool Questions: 1
+
+Multiple Tool Calls: Successful
+Conversation Message Lists: Printed
+Conversation JSON: Saved
+```
+
+### Unit Testing
+
+Unit tests were implemented using Pytest.
+
+Run the tests:
+
+```powershell
+pytest -v
+```
+
+**Actual Execution Result:**
+
+```text
+============================= test session starts =============================
+
+collected 7 items
+
+tests/test_tool_loop.py::test_get_order_status PASSED
+tests/test_tool_loop.py::test_get_customer PASSED
+tests/test_tool_loop.py::test_calculate_discount PASSED
+tests/test_tool_loop.py::test_invalid_discount PASSED
+tests/test_tool_loop.py::test_unknown_order PASSED
+tests/test_tool_loop.py::test_execute_tool PASSED
+tests/test_tool_loop.py::test_unknown_tool PASSED
+
+============================= 7 passed in 0.13s ===============================
+```
+
+### Unit Test Summary
+
+| Test Case | Result |
+|---|---|
+| Order status retrieval | PASS |
+| Customer information retrieval | PASS |
+| Discount calculation | PASS |
+| Invalid discount handling | PASS |
+| Unknown order handling | PASS |
+| Tool execution | PASS |
+| Unknown tool handling | PASS |
+
+**Final Result: 7/7 tests passed.**
+
+## Bonus Challenge: Vague vs Clear Tool Descriptions
+
+The bonus challenge demonstrates the importance of writing specific tool descriptions.
+
+Two tool-description configurations were tested.
+
+### Experiment 1: Vague Descriptions
+
+Example:
+
+```python
+"description": "Gets information."
+```
+
+This description does not explain:
+- When the tool should be used.
+- What input it requires.
+- What information it returns.
+
+### Experiment 2: Clear Descriptions
+
+Example:
+
+```python
+"description": (
+    "Use only to retrieve shipping, delivery, or "
+    "processing status for an existing order. "
+    "Requires an order ID and returns order status "
+    "and estimated delivery date."
+)
+```
+
+This description explains:
+- The purpose of the tool.
+- The situations in which it should be selected.
+- The required input.
+- The expected output.
+
+### Running the Bonus Challenge
+
+```powershell
+python bonus.py
+```
+
+**Actual Execution Result:**
+
+```text
+========== VAGUE TOOL DESCRIPTIONS ==========
+Selected Tool: get_order_status
+Arguments:
+{
+    "order_id": "ORD001"
+}
+
+========== CLEAR TOOL DESCRIPTIONS ==========
+Selected Tool: get_order_status
+Arguments:
+{
+    "order_id": "ORD001"
+}
+```
+
+**Observation:**
+
+The model selected the correct tool in both experiments.
+
+Although the vague descriptions were less informative, the model was able to identify the appropriate tool from the available tool names and parameters.
+
+Clear descriptions improve tool-selection guidance and make the intended usage and returned information explicit.
+
+Note: An incorrect selection is not guaranteed when using vague descriptions. The actual selection depends on the LLM.
+
+## Conversation Output
+
+The complete message history for all five questions is stored in:
+
+```text
+outputs/conversations.json
+```
+
+Each conversation includes:
+
+- System message.
+- User message.
+- Assistant tool-call message, when applicable.
+- Tool execution result.
+- Final assistant response.
+
+This demonstrates how the conversation message list is maintained throughout the tool loop.
+
+## Key Concepts Learned
+
+1. LLM function calling.
+2. Tool schemas and JSON parameters.
+3. Writing specific tool descriptions.
+4. Tool selection based on user intent.
+5. Executing Python functions from LLM tool calls.
+6. Reusable tool-calling loops.
+7. Multiple tool calls in one round.
+8. Appending tool results to conversation history.
+9. Maximum tool execution rounds.
+10. Handling tool execution errors.
+11. Testing LLM tool integrations.
+12. Importance of clear tool descriptions.
+
+## Conclusion
+
+Successfully implemented a reusable LLM Tool Loop using Python, the OpenAI-compatible API, and Ollama.
+
+Three tools were created for order tracking, customer information retrieval, and discount calculations.
+
+The application successfully completed all five demonstration questions, including multiple tool calls in one round and a question that required no tool execution.
+
+All seven unit tests passed, and the bonus experiment demonstrated the difference between vague and specific tool descriptions.
+
+The complete conversation histories were saved in JSON format for submission and evaluation.
+
+**Project Status: Completed Successfully.**
