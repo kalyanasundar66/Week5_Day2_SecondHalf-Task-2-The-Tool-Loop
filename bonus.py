@@ -1,4 +1,3 @@
-
 import json
 import os
 
@@ -21,10 +20,14 @@ MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:1.5b")
 
 
 QUESTION = (
-    "Please check the delivery status of order ORD001."
+    "Can you look up CUST001 and tell me the customer's "
+    "name, email address, and membership level?"
 )
 
-EXPECTED_TOOL = "get_order_status"
+EXPECTED_TOOL = "get_customer"
+EXPECTED_ARGUMENT = {
+    "customer_id": "CUST001"
+}
 
 
 # --------------------------------------------------
@@ -230,7 +233,7 @@ def main():
 
         return (
             selection[0]["tool"] == EXPECTED_TOOL
-            and selection[0]["arguments"].get("order_id") == "ORD001"
+            and selection[0]["arguments"] == EXPECTED_ARGUMENT
         )
 
     if vague_selection is None:

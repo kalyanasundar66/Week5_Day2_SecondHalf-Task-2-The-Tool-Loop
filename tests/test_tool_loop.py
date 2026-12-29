@@ -389,3 +389,30 @@ def test_non_dictionary_tool_arguments():
     assert "error" in data
     assert "dictionary" in data["error"].lower()
 
+
+# LLM response validation tests
+
+def test_empty_llm_response():
+    response = MagicMock()
+    response.choices = []
+
+    with pytest.raises(ValueError, match="empty response"):
+        tool_loop.get_response_message(response)
+
+
+def test_empty_assistant_content():
+    with pytest.raises(ValueError, match="empty assistant response"):
+        tool_loop.get_valid_answer(None)
+
+
+def test_whitespace_assistant_content():
+    with pytest.raises(ValueError, match="empty assistant response"):
+        tool_loop.get_valid_answer("   ")
+
+
+def test_empty_user_question():
+    with pytest.raises(ValueError, match="non-empty string"):
+        tool_loop.run_tool_loop(
+            "",
+            print_messages=False
+        )

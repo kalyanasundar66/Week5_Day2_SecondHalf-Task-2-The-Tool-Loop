@@ -1,4 +1,3 @@
-
 # Week 5 – Day 2 – Second Half
 # Task 2: The Tool Loop
 
@@ -238,6 +237,7 @@ flowchart TD
 - Handles invalid numeric values, NaN, and infinity.
 - Checks for empty LLM responses.
 - Checks whether the API response contains usable choices.
+- Validates empty user questions.
 - Returns the complete conversation message list.
 - Prevents a sixth tool execution round.
 - Makes one final LLM call after reaching the maximum tool execution rounds.
@@ -456,17 +456,16 @@ The model returned a normal text response without requesting any tool.
 
 ## Main Application Results
 
+**Actual latest execution:**
+
 ```text
 Total Questions: 5
 Successful Questions: 5
 Failed Questions: 0
 
-Tool-based Questions: 4
-No-tool Questions: 1
+Overall Result: ALL FIVE QUESTIONS PASSED
 
-Multiple Tool Calls: Successful
-Conversation Message Lists: Printed
-Conversation JSON: Saved
+Conversation saved to outputs/conversations.json
 ```
 
 ## Unit Testing
@@ -481,13 +480,14 @@ pytest -v
 
 ### Latest Actual Execution Result
 
-```text
-============================= test session starts =============================
+**Environment:** Windows 11, Python 3.14.10, Pytest 9.2.0
 
+```text
+================================================== test session starts ==================================================
 platform win32 -- Python 3.14.10
 pytest-9.2.0
 
-collected 23 items
+collected 27 items
 
 tests/test_tool_loop.py::test_get_order_status PASSED
 tests/test_tool_loop.py::test_get_customer PASSED
@@ -512,8 +512,12 @@ tests/test_tool_loop.py::test_infinite_amount_rejected PASSED
 tests/test_tool_loop.py::test_nan_percent_rejected PASSED
 tests/test_tool_loop.py::test_infinite_percent_rejected PASSED
 tests/test_tool_loop.py::test_non_dictionary_tool_arguments PASSED
+tests/test_tool_loop.py::test_empty_llm_response PASSED
+tests/test_tool_loop.py::test_empty_assistant_content PASSED
+tests/test_tool_loop.py::test_whitespace_assistant_content PASSED
+tests/test_tool_loop.py::test_empty_user_question PASSED
 
-============================= 23 passed in 2.34s ==============================
+================================================== 27 passed in 2.68s ==================================================
 ```
 
 ### Unit Test Summary
@@ -543,12 +547,16 @@ tests/test_tool_loop.py::test_non_dictionary_tool_arguments PASSED
 | NaN percentage rejection | PASS |
 | Infinite percentage rejection | PASS |
 | Non-dictionary tool arguments | PASS |
+| Empty LLM response validation | PASS |
+| Empty assistant content validation | PASS |
+| Whitespace assistant content validation | PASS |
+| Empty user question validation | PASS |
 
-**Final Result: 23/23 tests passed.**
+**Final Result: 27/27 tests passed.**
 
 ## Maximum Tool Rounds Test
 
-An additional automated test verifies that the application does not exceed the configured maximum of five tool execution rounds.
+An automated test verifies that the application does not exceed the configured maximum of five tool execution rounds.
 
 The test verifies:
 
@@ -620,6 +628,13 @@ Additional tests verify that invalid inputs are rejected safely.
 
 - Non-dictionary tool arguments.
 
+### LLM Response Validation
+
+- Empty LLM response.
+- Empty assistant content.
+- Whitespace-only assistant content.
+- Empty user question.
+
 All these validation tests passed successfully.
 
 ## Bonus Challenge: Vague vs Clear Tool Descriptions
@@ -644,15 +659,17 @@ This description does not explain:
 
 ### Experiment 2: Clear Descriptions
 
+The `get_customer` tool uses a description that explains its intended purpose, required customer ID, returned profile details, and distinction from order tracking.
+
 Example:
 
 ```python
 "description": (
-    "Use this tool only when the user asks about "
-    "an existing order's shipping, processing, "
-    "delivery status, or estimated delivery date. "
-    "Requires an order ID and returns the order ID, "
-    "current status, and estimated delivery date."
+    "Use this tool only when the user asks for "
+    "customer profile information such as name, "
+    "email, or membership level. Requires a customer "
+    "ID and returns customer account details. "
+    "Do not use for order tracking."
 )
 ```
 
@@ -662,6 +679,7 @@ This description explains:
 - The situations in which it should be selected.
 - The required input.
 - The expected output.
+- When not to use the tool.
 
 ### Running the Bonus Challenge
 
@@ -669,22 +687,29 @@ This description explains:
 python bonus.py
 ```
 
-### Actual Execution Result
+### Actual Latest Execution Result
 
 **User Question:**
 
 ```text
-Please check the delivery status of order ORD001.
+Can you look up CUST001 and tell me the customer's
+name, email address, and membership level?
+```
+
+**Expected Correct Tool:**
+
+```text
+get_customer
 ```
 
 **Experiment 1: Vague Tool Descriptions**
 
 ```text
-Selected Tool: get_order_status
+Selected Tool: get_customer
 
 Arguments:
 {
-    "order_id": "ORD001"
+    "customer_id": "CUST001"
 }
 
 Vague Result: CORRECT
@@ -693,11 +718,11 @@ Vague Result: CORRECT
 **Experiment 2: Clear Tool Descriptions**
 
 ```text
-Selected Tool: get_order_status
+Selected Tool: get_customer
 
 Arguments:
 {
-    "order_id": "ORD001"
+    "customer_id": "CUST001"
 }
 
 Clear Result: CORRECT
@@ -705,13 +730,15 @@ Clear Result: CORRECT
 
 ### Observation
 
-The model selected the correct tool in both experiments.
+The model selected the correct `get_customer` tool in both experiments and supplied the correct customer ID.
 
-The vague descriptions did not cause an incorrect selection in this particular run. However, clear descriptions explicitly communicate the purpose of each tool, its required inputs, and its expected output.
+The vague descriptions did not cause an incorrect selection in this particular run.
 
-This experiment demonstrates the importance of descriptive tool schemas while acknowledging that vague descriptions do not necessarily cause incorrect tool selection in every model execution.
+However, clear descriptions provide more information about the purpose of each tool, its required inputs, its expected output, and when it should or should not be used.
 
-**Note:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions.
+This experiment demonstrates the value of descriptive tool schemas while acknowledging that vague descriptions do not necessarily cause incorrect tool selection in every model execution.
+
+**Important:** An incorrect selection is not guaranteed when using vague descriptions. Actual tool selection depends on the LLM model and its interpretation of the available tool definitions. The experiment reports the actual results rather than assuming a failure.
 
 ## Conversation Output
 
@@ -763,18 +790,18 @@ Three tools were created for order tracking, customer information retrieval, and
 
 The application successfully completed all five demonstration questions, including multiple tool calls in one round and a question that required no tool execution.
 
-The maximum tool execution round handling was improved to allow one final LLM call after reaching the configured limit. Tool calling is disabled during this final call, allowing the model to generate a response from the available tool results.
+The maximum tool execution round handling was implemented to allow one final LLM call after reaching the configured limit. Tool calling is disabled during this final call, allowing the model to generate a response from the available tool results.
 
-Additional validation and automated tests were implemented for invalid inputs, malformed JSON arguments, unexpected tool execution errors, and maximum tool-round enforcement.
+Additional validation and automated tests were implemented for invalid inputs, malformed JSON arguments, unexpected tool execution errors, empty LLM responses, and maximum tool-round enforcement.
 
-The tool loop also validates assistant responses to prevent empty final responses from being accepted.
-
-All 23 unit tests passed successfully.
-
-The bonus experiment compared vague and clear tool descriptions. The model selected the correct tool in both experiments, demonstrating that the result depends on the model's interpretation of the available tool definitions.
+The bonus experiment compared vague and clear tool descriptions. The model selected the correct tool in both experiments, demonstrating that actual tool selection depends on the model's interpretation of the available tool definitions.
 
 The complete conversation histories were saved in JSON format for submission and evaluation.
 
 **Project Status: Core Task Completed Successfully.**
 
-**Unit Tests: 23/23 Passed.**
+**Main Application: 5/5 Questions Passed.**
+
+**Unit Tests: 27/27 Passed.**
+
+**Bonus Experiment: Executed Successfully.**

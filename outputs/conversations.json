@@ -15,7 +15,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_00dj2yql",
+                        "id": "call_2o4d5tz4",
                         "function": {
                             "arguments": "{\"order_id\":\"ORD001\"}",
                             "name": "get_order_status"
@@ -27,13 +27,13 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_00dj2yql",
+                "tool_call_id": "call_2o4d5tz4",
                 "name": "get_order_status",
                 "content": "{\n  \"order_id\": \"ORD001\",\n  \"status\": \"Shipped\",\n  \"estimated_delivery\": \"30 December 2026\"\n}"
             },
             {
                 "role": "assistant",
-                "content": "The current status of your order ORD001 is Shipped. Your estimated delivery date is 30 December 2026."
+                "content": "The current status of your order ORD001 is Shipped, and the estimated delivery date is 30 December 2026."
             }
         ],
         "status": "SUCCESS"
@@ -54,7 +54,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_067hgoa6",
+                        "id": "call_ppn7p1vj",
                         "function": {
                             "arguments": "{\"customer_id\":\"CUST002\"}",
                             "name": "get_customer"
@@ -66,13 +66,13 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_067hgoa6",
+                "tool_call_id": "call_ppn7p1vj",
                 "name": "get_customer",
                 "content": "{\n  \"customer_id\": \"CUST002\",\n  \"name\": \"Priya Sharma\",\n  \"email\": \"priya@example.com\",\n  \"membership\": \"Silver\"\n}"
             },
             {
                 "role": "assistant",
-                "content": "The details for customer CUST002 are as follows:\n\n- Name: Priya Sharma\n- Email: priya@example.com\n- Membership: Silver"
+                "content": "The customer details for CUST002 are as follows:\n- Name: Priya Sharma\n- Email: priya@example.com\n- Membership: Silver"
             }
         ],
         "status": "SUCCESS"
@@ -93,9 +93,9 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_vttufmc5",
+                        "id": "call_jahkkum9",
                         "function": {
-                            "arguments": "{\"amount\":5000,\"percent\":20}",
+                            "arguments": "{\"percent\":20,\"amount\":5000}",
                             "name": "calculate_discount"
                         },
                         "type": "function",
@@ -105,13 +105,13 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_vttufmc5",
+                "tool_call_id": "call_jahkkum9",
                 "name": "calculate_discount",
                 "content": "{\n  \"original_amount\": 5000,\n  \"discount_percent\": 20,\n  \"discount_amount\": 1000.0,\n  \"final_amount\": 4000.0\n}"
             },
             {
                 "role": "assistant",
-                "content": "A 20% discount on an amount of 5000 results in a discount of 1000, making the final amount payable 4000."
+                "content": "A 20% discount on an amount of 5000 results in a discount amount of 1000 and a final payable amount of 4000."
             }
         ],
         "status": "SUCCESS"
@@ -132,7 +132,7 @@
                 "content": "",
                 "tool_calls": [
                     {
-                        "id": "call_vopywna9",
+                        "id": "call_39bs0f3d",
                         "function": {
                             "arguments": "{\"order_id\":\"ORD003\"}",
                             "name": "get_order_status"
@@ -141,7 +141,7 @@
                         "index": 0
                     },
                     {
-                        "id": "call_hogfsz2u",
+                        "id": "call_nsmenqva",
                         "function": {
                             "arguments": "{\"customer_id\":\"CUST003\"}",
                             "name": "get_customer"
@@ -153,19 +153,19 @@
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_vopywna9",
+                "tool_call_id": "call_39bs0f3d",
                 "name": "get_order_status",
                 "content": "{\n  \"order_id\": \"ORD003\",\n  \"status\": \"Delivered\",\n  \"estimated_delivery\": \"25 December 2026\"\n}"
             },
             {
                 "role": "tool",
-                "tool_call_id": "call_hogfsz2u",
+                "tool_call_id": "call_nsmenqva",
                 "name": "get_customer",
                 "content": "{\n  \"customer_id\": \"CUST003\",\n  \"name\": \"Rahul Kumar\",\n  \"email\": \"rahul@example.com\",\n  \"membership\": \"Platinum\"\n}"
             },
             {
                 "role": "assistant",
-                "content": "The order with ID ORD003 is currently delivered and is estimated to be delivered by December 25, 2026. The customer, CUST003, is named Rahul Kumar, has the email address rahul@example.com, and is a Platinum member."
+                "content": "The order for ORD003 is currently Delivered and it has an estimated delivery date of 25 December 2026. The membership level of customer CUST003 is Platinum."
             }
         ],
         "status": "SUCCESS"
@@ -183,7 +183,7 @@
             },
             {
                 "role": "assistant",
-                "content": "A percentage discount is a way of reducing the price of a product or service by a certain percentage of its original price. For example, if a product originally costs $100 and it is given a 20% discount, you would pay $80 instead of $100 because 20% of $100 is $20, so the discount amount is $20, and you save $20 out of the original price."
+                "content": "A percentage discount is a way of offering a certain percentage off of a full price. For example, if an item originally costs $100 and has a 20% discount, the customer would pay $80 for the item. This means they saved $20 off the original price, which is 20% of the $100 item cost."
             }
         ],
         "status": "SUCCESS"
